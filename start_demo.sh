@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Interview-morning starter — one command to get a clean, running pipeline.
+# Demo starter: one command to get a clean, running pipeline.
 #
 # Usage:
 #   ./start_demo.sh
