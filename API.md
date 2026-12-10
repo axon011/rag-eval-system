@@ -110,7 +110,7 @@ Ask a question about uploaded documents.
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `question` | string | Yes | The question to ask |
-| `rewrite_query` | boolean | No | Whether to rewrite the query for better retrieval (default: true) |
+| `rewrite_query` | boolean | No | Rewrite the question with the LLM before retrieval (default: false; it lowered retrieval quality in the SciFact benchmark) |
 
 **Example:**
 ```bash
