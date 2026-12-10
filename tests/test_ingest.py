@@ -135,9 +135,28 @@ class TestRetriever:
         # changed with top_k. Same inputs, different top_k -> same score for chunk_B.
         r = Retriever.__new__(Retriever)
         r.top_k = 5
+        r.rrf_k = 60
         r.dense_retrieval = lambda vec, top_k=5: dense
         r.sparse_retrieval = lambda q, top_k=5: sparse
         for k in (1, 3, 10):
             top = r.hybrid_retrieval([0.0], "q", top_k=k)[0]
             assert top["text"] == "chunk_B"
             assert top["score"] == pytest.approx(1 / 62 + 1 / 61)
+
+    def test_rrf_constant_is_configurable_and_separate_from_top_k(self):
+        """The ablation varies rrf_k; it must reach the fusion and not be confused with top_k."""
+        from app.core.retriever import Retriever
+
+        dense = [{"text": "A", "method": "dense"}, {"text": "B", "method": "dense"}]
+        sparse = [{"text": "B", "method": "sparse"}, {"text": "C", "method": "sparse"}]
+        r = Retriever.__new__(Retriever)
+        r.top_k = 5
+        r.rrf_k = 60
+        r.dense_retrieval = lambda vec, top_k=5: dense
+        r.sparse_retrieval = lambda q, top_k=5: sparse
+
+        out = {d["text"]: d["score"] for d in r.retrieve([0.0], "q", mode="hybrid", top_k=3, rrf_k=10)}
+        assert out["B"] == pytest.approx(1 / 12 + 1 / 11)
+        assert out["A"] == pytest.approx(1 / 11)
+        default = {d["text"]: d["score"] for d in r.retrieve([0.0], "q", mode="hybrid", top_k=3)}
+        assert default["A"] == pytest.approx(1 / 61)
