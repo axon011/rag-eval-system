@@ -9,7 +9,7 @@ class TestQueryPipeline:
         
         req = QueryRequest(question="What is the main topic?")
         assert req.question == "What is the main topic?"
-        assert req.rewrite_query is True
+        assert req.rewrite_query is False
         
         resp = QueryResponse(
             answer="The main topic is...",
@@ -28,6 +28,12 @@ class TestQueryPipeline:
         
         req2 = QueryRequest(question="test?", rewrite_query=False)
         assert req2.rewrite_query is False
+
+    def test_rewrite_is_off_by_default_like_the_benchmark(self):
+        """The benchmark's main table runs without rewrite; the API default must match it."""
+        from app.models.schemas import QueryRequest
+
+        assert QueryRequest(question="q").rewrite_query is False
     
     def test_source_schema(self):
         from app.models.schemas import Source
