@@ -33,6 +33,7 @@ class Retriever:
         self.qdrant_port = int(os.getenv("QDRANT_PORT", "6333"))
         self.collection_name = collection_name or os.getenv("QDRANT_COLLECTION", "documents")
         self.top_k = top_k or int(os.getenv("TOP_K", "5"))
+        self.rrf_k = int(os.getenv("RRF_K", "60"))
 
         # Three modes:
         #   memory  — ":memory:", RAM only, nothing survives a restart (fast tests)
@@ -218,15 +219,24 @@ class Retriever:
             for i in top_indices if i < len(self.chunks) and scores[i] > 0
         ]
 
-    def hybrid_retrieval(self, query_vector: List[float], query: str, top_k: int = 5) -> List[Dict[str, Any]]:
+    def hybrid_retrieval(
+        self,
+        query_vector: List[float],
+        query: str,
+        top_k: int = 5,
+        rrf_k: Optional[int] = None,
+    ) -> List[Dict[str, Any]]:
         k = top_k or self.top_k
-        
+        rrf_k = rrf_k or self.rrf_k
+
+        # Each list contributes 2*top_k candidates to the fusion.
         dense_results = self.dense_retrieval(query_vector, top_k=k * 2)
         sparse_results = self.sparse_retrieval(query, top_k=k * 2)
-        
-        # The RRF constant is fixed at 60; top_k only limits how many results are returned.
-        combined = self._reciprocal_rank_fusion([dense_results, sparse_results])
-        
+
+        # rrf_k is the RRF smoothing constant (default 60); top_k only limits how many
+        # results are returned. The two must stay separate.
+        combined = self._reciprocal_rank_fusion([dense_results, sparse_results], k=rrf_k)
+
         return combined[:k]
 
     @staticmethod
@@ -256,11 +266,18 @@ class Retriever:
         
         return fused
 
-    def retrieve(self, query_vector: List[float], query: str, mode: str = "hybrid", top_k: Optional[int] = None) -> List[Dict[str, Any]]:
+    def retrieve(
+        self,
+        query_vector: List[float],
+        query: str,
+        mode: str = "hybrid",
+        top_k: Optional[int] = None,
+        rrf_k: Optional[int] = None,
+    ) -> List[Dict[str, Any]]:
         k = top_k or self.top_k
         if mode == "dense":
             return self.dense_retrieval(query_vector, top_k=k)
         elif mode == "sparse":
             return self.sparse_retrieval(query, top_k=k)
         else:
-            return self.hybrid_retrieval(query_vector, query, top_k=k)
+            return self.hybrid_retrieval(query_vector, query, top_k=k, rrf_k=rrf_k)
