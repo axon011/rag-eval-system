@@ -33,10 +33,10 @@ async def ingest_document(file: UploadFile = File(...)):
                 status_code=400, detail="No text could be extracted from file"
             )
 
-        from app.core.pipeline import RAGPipeline
+        from app.core.pipeline import get_pipeline
         from app.workers import get_worker, is_async_ingest_enabled
 
-        pipeline = RAGPipeline()
+        pipeline = get_pipeline()
 
         if is_async_ingest_enabled():
             # Pre-compute embeddings in the worker pool so the request thread

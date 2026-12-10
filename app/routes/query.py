@@ -4,7 +4,7 @@ import time
 from fastapi import APIRouter, HTTPException
 
 from app.models.schemas import QueryRequest, QueryResponse, Source
-from app.core.pipeline import RAGPipeline
+from app.core.pipeline import get_pipeline
 from app.core.generator import detect_provider_from_key, validate_provider_model
 
 router = APIRouter(prefix="/query", tags=["Query"])
@@ -31,10 +31,20 @@ async def query_documents(request: QueryRequest):
         raise HTTPException(status_code=400, detail=str(e))
 
     try:
-        if QUERY_CACHE_ENABLED:
-            from app.cache import query_cache, CachedResponse
+        pipeline = get_pipeline()
+        overrides = dict(
+            retrieval_mode=request.retrieval_mode,
+            max_chunks=request.max_chunks,
+            model=request.model,
+            provider=request.provider,
+            api_key=request.api_key,
+        )
+        settings = pipeline.effective_settings(request.rewrite_query, **overrides)
 
-            cached = query_cache.get(request.question)
+        if QUERY_CACHE_ENABLED:
+            from app.cache import query_cache
+
+            cached = query_cache.get(request.question, settings)
             if cached:
                 return QueryResponse(
                     answer=cached.answer,
@@ -46,14 +56,6 @@ async def query_documents(request: QueryRequest):
                     cached=True,
                 )
 
-        pipeline = RAGPipeline(
-            retrieval_mode=request.retrieval_mode,
-            model=request.model,
-            provider=request.provider,
-            api_key=request.api_key,
-            max_chunks=request.max_chunks
-        )
-
         start_time = time.time()
 
         # The Claude CLI wrapper refuses sync .invoke() calls inside a running
@@ -63,6 +65,7 @@ async def query_documents(request: QueryRequest):
             pipeline.query,
             request.question,
             request.rewrite_query,
+            **overrides,
         )
 
         end_time = time.time()
@@ -83,6 +86,7 @@ async def query_documents(request: QueryRequest):
                     rewritten_query=result.get("rewritten_query"),
                     timestamp=time.time(),
                 ),
+                settings,
             )
 
         return QueryResponse(
@@ -117,8 +121,7 @@ async def query_documents(request: QueryRequest):
 @router.get("/config")
 async def get_config():
     try:
-        pipeline = RAGPipeline()
-        return pipeline.get_config()
+        return get_pipeline().get_config()
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error getting config: {str(e)}")
 

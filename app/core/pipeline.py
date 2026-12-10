@@ -1,4 +1,5 @@
 import os
+import threading
 from typing import List, Dict, Any, Optional
 from .embedder import Embedder
 from .retriever import Retriever
@@ -51,7 +52,46 @@ class RAGPipeline:
             "embed_model": self.embedder.get_model_name()
         }
 
-    def query(self, question: str, rewrite_query: bool = True) -> Dict[str, Any]:
+    def effective_settings(
+        self,
+        rewrite_query: bool = True,
+        retrieval_mode: Optional[str] = None,
+        max_chunks: Optional[int] = None,
+        model: Optional[str] = None,
+        provider: Optional[str] = None,
+        api_key: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Everything that changes the answer for a given question.
+
+        Per-request values win over the process defaults. The same dict drives
+        query() and the query-cache key, so the two cannot drift apart. The API
+        key itself is left out; only the provider it resolves to matters.
+        """
+        key = api_key or self.api_key
+        return {
+            "retrieval_mode": retrieval_mode or self.retrieval_mode,
+            "max_chunks": max_chunks or self.max_chunks,
+            "model": model or self.model,
+            "provider": detect_provider_from_key(key, default=provider or self.provider),
+            "rewrite_query": bool(rewrite_query),
+            "rrf_k": getattr(self.retriever, "rrf_k", None),
+            "embed_model": self.embedder.get_model_name(),
+        }
+
+    def query(
+        self,
+        question: str,
+        rewrite_query: bool = True,
+        retrieval_mode: Optional[str] = None,
+        max_chunks: Optional[int] = None,
+        model: Optional[str] = None,
+        provider: Optional[str] = None,
+        api_key: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        cfg = self.effective_settings(rewrite_query, retrieval_mode, max_chunks, model, provider, api_key)
+        mode, top_k, model, provider = cfg["retrieval_mode"], cfg["max_chunks"], cfg["model"], cfg["provider"]
+        api_key = api_key or self.api_key
+
         original_question = question
 
         # Root observation. Every stage below nests inside it automatically —
@@ -61,10 +101,10 @@ class RAGPipeline:
             name="rag-query",
             input={"question": original_question},
             metadata={
-                "retrieval_mode": self.retrieval_mode,
-                "llm_model": self.model,
-                "provider": self.provider,
-                "top_k": self.max_chunks,
+                "retrieval_mode": mode,
+                "llm_model": model,
+                "provider": provider,
+                "top_k": top_k,
             },
         ) as root:
 
@@ -74,7 +114,7 @@ class RAGPipeline:
                 with tracing.observe(
                     as_type="generation",
                     name="query-rewrite",
-                    model=self.model,
+                    model=model,
                     input=question,
                 ) as rw:
                     question = self.generator.rewrite_query(question)
@@ -90,14 +130,14 @@ class RAGPipeline:
             # correct one for RAG lookups.
             with tracing.observe(
                 as_type="retriever",
-                name=f"retrieve-{self.retrieval_mode}",
-                input={"query": question, "top_k": self.max_chunks},
+                name=f"retrieve-{mode}",
+                input={"query": question, "top_k": top_k},
             ) as ret:
                 retrieved_docs = self.retriever.retrieve(
                     query_vector=query_vector,
                     query=question,
-                    mode=self.retrieval_mode,
-                    top_k=self.max_chunks
+                    mode=mode,
+                    top_k=top_k
                 )
                 ret.update(output={
                     "hits": len(retrieved_docs),
@@ -108,15 +148,15 @@ class RAGPipeline:
             with tracing.observe(
                 as_type="generation",
                 name="generate-answer",
-                model=self.model,
+                model=model,
                 input={"question": original_question, "n_contexts": len(retrieved_docs)},
             ) as gen:
                 answer = self.generator.generate(
                     original_question,
                     retrieved_docs,
-                    model=self.model,
-                    provider=self.provider,
-                    api_key=self.api_key
+                    model=model,
+                    provider=provider,
+                    api_key=api_key
                 )
                 gen.update(output=answer)
 
@@ -138,7 +178,7 @@ class RAGPipeline:
             "answer": answer,
             "sources": sources,
             "retrieved_chunks": len(retrieved_docs),
-            "retrieval_mode": self.retrieval_mode,
+            "retrieval_mode": mode,
             "rewritten_query": question if rewrite_query else None
         }
 
@@ -149,3 +189,21 @@ class RAGPipeline:
             "retrieval_mode": self.retrieval_mode,
             "top_k": self.retriever.top_k
         }
+
+
+_shared: Optional[RAGPipeline] = None
+_shared_lock = threading.Lock()
+
+
+def get_pipeline() -> RAGPipeline:
+    """One pipeline per process: the embedding model and LLM client load once.
+
+    Per-request settings (model, provider, retrieval mode, top k) are passed to
+    query() instead of building a new pipeline for each request.
+    """
+    global _shared
+    if _shared is None:
+        with _shared_lock:
+            if _shared is None:
+                _shared = RAGPipeline()
+    return _shared
