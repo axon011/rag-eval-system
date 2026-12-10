@@ -1,5 +1,6 @@
 import os
 import hashlib
+import json
 import time
 from typing import Optional, Any, Dict, List
 from dataclasses import dataclass
@@ -23,7 +24,7 @@ class CachedResponse:
 
 
 class QueryCache:
-    """In-memory cache for query responses with TTL support."""
+    """Exact-match, in-memory response cache with a TTL, keyed on question + settings."""
 
     def __init__(self, maxsize: int = CACHE_MAX_SIZE, ttl: int = RESPONSE_CACHE_TTL):
         self.cache: LRUCache = LRUCache(maxsize=maxsize)
@@ -32,26 +33,21 @@ class QueryCache:
         self.hits = 0
         self.misses = 0
 
-    def _hash(
-        self,
-        question: str,
-        provider: str = "",
-        model: str = "",
-        retrieval_mode: str = "",
-    ) -> str:
-        """Hash question plus config so different models don't share cache entries."""
-        payload = f"{question.lower().strip()}|{provider}|{model}|{retrieval_mode}"
+    def _hash(self, question: str, settings: Optional[Dict[str, Any]] = None) -> str:
+        """Exact-match key: the normalized question plus every setting that changes the answer.
+
+        Not a semantic cache: a reworded question is a miss.
+        """
+        payload = json.dumps(
+            {"q": " ".join(question.lower().split()), "settings": settings or {}},
+            sort_keys=True,
+            default=str,
+        )
         return hashlib.sha256(payload.encode()).hexdigest()
 
-    def get(
-        self,
-        question: str,
-        provider: str = "",
-        model: str = "",
-        retrieval_mode: str = "",
-    ) -> Optional[CachedResponse]:
+    def get(self, question: str, settings: Optional[Dict[str, Any]] = None) -> Optional[CachedResponse]:
         """Get response from cache if not expired."""
-        key = self._hash(question, provider, model, retrieval_mode)
+        key = self._hash(question, settings)
 
         if key in self.cache:
             if time.time() - self.timestamps.get(key, 0) < self.ttl:
@@ -65,16 +61,9 @@ class QueryCache:
         self.misses += 1
         return None
 
-    def set(
-        self,
-        question: str,
-        response: CachedResponse,
-        provider: str = "",
-        model: str = "",
-        retrieval_mode: str = "",
-    ):
+    def set(self, question: str, response: CachedResponse, settings: Optional[Dict[str, Any]] = None):
         """Store response in cache."""
-        key = self._hash(question, provider, model, retrieval_mode)
+        key = self._hash(question, settings)
         self.cache[key] = response
         self.timestamps[key] = time.time()
 
