@@ -62,6 +62,18 @@ jobs:
         uv pip install --system pytest pytest-cov
         pytest tests/ -v --tb=short --cov=app --cov-report=xml
     
+    # Retrieval regression gate: BM25 and hybrid (RRF) on all 300 SciFact test
+    # queries. The dense side of hybrid comes from committed rankings
+    # (eval/results/scifact_dense_top20.json), so no embedding model is loaded here.
+    - name: Cache SciFact
+      uses: actions/cache@v4
+      with:
+        path: eval/data
+        key: scifact-536e14446a0b
+
+    - name: Retrieval regression check
+      run: python -m eval.regression
+
     - name: Upload coverage
       uses: codecov/codecov-action@v4
       with:
