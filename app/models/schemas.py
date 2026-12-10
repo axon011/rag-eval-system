@@ -16,6 +16,7 @@ class Source(BaseModel):
     text: str
     score: float
     methods: List[str] = []
+    chunk_index: Optional[int] = None
 
 
 class QueryRequest(BaseModel):

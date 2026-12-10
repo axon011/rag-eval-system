@@ -122,11 +122,14 @@ class RAGPipeline:
 
             root.update(output={"answer": answer, "retrieved_chunks": len(retrieved_docs)})
 
+        # Full chunk text: evaluation scores these sources, so they must not be cut.
+        # The UI shortens them for display.
         sources = [
             {
-                "text": doc["text"][:200] + "..." if len(doc["text"]) > 200 else doc["text"],
+                "text": doc["text"],
                 "score": doc["score"],
-                "methods": doc.get("methods", [])
+                "methods": doc.get("methods", []),
+                "chunk_index": doc.get("chunk_index"),
             }
             for doc in retrieved_docs
         ]
