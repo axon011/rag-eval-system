@@ -81,6 +81,7 @@ def main(argv: List[str] | None = None) -> int:
     ap.add_argument("--rewrite", action="store_true", help="also run the query-rewrite ablation")
     args = ap.parse_args(argv)
 
+    RESULTS.mkdir(exist_ok=True)
     data = ensure_scifact()
     corpus, queries, qrels = load_beir(data, "test")
     print(f"SciFact test: {len(corpus)} docs, {len(queries)} queries")
