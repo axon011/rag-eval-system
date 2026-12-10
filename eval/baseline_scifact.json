@@ -1,0 +1,35 @@
+{
+  "provenance": {
+    "command": "python -m eval.regression --write-baseline",
+    "git_commit": "0ba2e683fd75358d75fffec57b98052d16a6ec34",
+    "git_dirty": false,
+    "date_utc": "2026-12-10T20:21:28Z",
+    "python": "3.11.14",
+    "platform": "Windows AMD64",
+    "packages": {
+      "rank-bm25": "0.2.2",
+      "qdrant-client": "1.10.1",
+      "sentence-transformers": "3.0.1",
+      "torch": "2.15.0",
+      "numpy": "1.26.4",
+      "langchain-community": "0.2.16"
+    },
+    "dataset": "beir-scifact sha256:536e14446a0b",
+    "dense_cache": "scifact_dense_top20.json"
+  },
+  "margin": 0.01,
+  "metrics": {
+    "bm25": {
+      "recall@5": 0.7267777777777777,
+      "recall@10": 0.7756666666666666,
+      "mrr@10": 0.6183650793650793,
+      "ndcg@10": 0.6522849449944165
+    },
+    "hybrid_rrf60": {
+      "recall@5": 0.7567222222222222,
+      "recall@10": 0.8360000000000001,
+      "mrr@10": 0.6484087301587302,
+      "ndcg@10": 0.6899981437164159
+    }
+  }
+}
