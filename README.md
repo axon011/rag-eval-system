@@ -1,6 +1,6 @@
 # RAG System with Evaluation Harness
 
-A RAG (Retrieval-Augmented Generation) Q&A API system with a full evaluation pipeline using RAGAs metrics and MLflow experiment tracking. Features a modern web UI with support for multiple LLM providers.
+A RAG (Retrieval-Augmented Generation) Q&A API with hybrid retrieval, a web UI and several LLM providers. I evaluate its retrieval on a public benchmark (BEIR SciFact) with confidence intervals, check answer quality on a 50-claim sample, and run a retrieval regression check in CI. Every number below comes from a committed result file in `eval/results/`.
 
 ![CI](https://github.com/axon011/rag-eval-system/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.11+-blue)
@@ -53,16 +53,16 @@ A RAG (Retrieval-Augmented Generation) Q&A API system with a full evaluation pip
 
 ## Features
 
-- **Hybrid Retrieval**: Combines dense vector search (Qdrant) with sparse BM25 keyword matching via Reciprocal Rank Fusion (RRF) — singleton retriever persists BM25 index across requests
-- **RAGAs Evaluation**: Automated quality benchmarking with faithfulness, answer relevancy, context recall, and precision metrics on real evaluation datasets
-- **MLflow Integration**: Evaluation results auto-logged with config params and metrics for experiment comparison
-- **Multi-Provider LLM**: Switch between Ollama (local), OpenAI, Anthropic, and OpenRouter
-- **Modern Web UI**: Chat interface with query, upload, and settings tabs
-- **No-Docker Mode**: Run locally with in-memory Qdrant + sentence-transformers embeddings (no servers needed)
-- **29 unit tests** in CI: loaders, retriever (BM25/RRF), schemas, pipeline, workers, evaluation dataset validation
-- **PDF/Markdown/TXT Ingestion**: Automatic text extraction, chunking (512 chars, 64 overlap), and indexing
-- **Query Rewriting**: LLM-powered query expansion for better retrieval
-- **Caching**: LRU cache for embeddings, and an exact-match query cache (SHA-256 of the question text, with TTL). It is not a semantic cache: a reworded question misses.
+- **Hybrid Retrieval**: dense vector search (Qdrant) and BM25 keyword matching, fused with Reciprocal Rank Fusion (RRF, k = 60 by default, `RRF_K`). The retriever is a per-process singleton, so the BM25 index persists across requests.
+- **Retrieval benchmark**: BM25, dense and hybrid scored on BEIR SciFact (5,183 abstracts, 300 queries) with recall@5, recall@10, MRR@10 and nDCG@10, each with a 95% bootstrap interval. See [Evaluation](#evaluation).
+- **Regression check in CI**: a committed baseline, and CI fails when any retrieval metric drops by more than 0.01.
+- **Multi-Provider LLM**: Ollama (local), OpenAI, Anthropic, OpenRouter, and the Claude CLI.
+- **Web UI**: query, upload and settings tabs. Document text, answers and errors are rendered as text, not HTML.
+- **No-Docker Mode**: in-memory or on-disk Qdrant plus sentence-transformers embeddings, no servers needed.
+- **PDF/Markdown/TXT Ingestion**: text extraction, chunking (512 chars, 64 overlap) and indexing.
+- **Optional query rewriting**: an LLM rewrites the question before retrieval. It is off by default because it made retrieval worse in my benchmark (see the ablation).
+- **Caching**: an LRU cache for query embeddings, and an exact-match response cache keyed on the question plus every setting that changes the answer (model, provider, retrieval mode, top k, rewrite, RRF constant, embedding model), with a TTL. It is not a semantic cache: a reworded question misses.
+- **One pipeline per process**: the embedding model and LLM client load once; per-request settings are passed to each query.
 
 ## Quick Start
 
@@ -284,7 +284,7 @@ curl -X POST "http://localhost:8000/query/" \
 
 ### Hybrid Retrieval Architecture
 
-The retriever uses a singleton pattern to persist the BM25 index across requests. On startup, it rebuilds the index from chunks stored in Qdrant — no data loss on restart.
+The retriever uses a singleton pattern to persist the BM25 index across requests. On startup, it rebuilds the index from chunks stored in Qdrant, so a restart loses nothing.
 
 ```
 Query → Embed (sentence-transformers or Ollama)
@@ -297,21 +297,15 @@ Query → Embed (sentence-transformers or Ollama)
 
 ### Evaluation Pipeline
 
-Evaluation dataset of 50 Q&A pairs on LLM tooling topics (`eval/dataset.json`), scored with RAGAS metrics, results logged to MLflow:
-
-```bash
-python -m eval.run_eval
-# Computes: faithfulness, answer_relevancy, context_recall, context_precision
-# Logs to: MLflow (experiment tracking) + eval/results/run_YYYY-MM-DD.json
-```
+See [Evaluation](#evaluation) below, and [docs/LEARNING.md](docs/LEARNING.md) for how the benchmark is built and how to read it.
 
 ### Key Engineering Decisions
 
 | Decision | Why |
 |----------|-----|
-| Singleton Retriever | BM25 index lives in memory — must persist across HTTP requests |
+| Singleton Retriever | BM25 index lives in memory and must persist across HTTP requests |
 | In-memory Qdrant mode | Development without Docker; `QDRANT_MODE=memory` env var |
-| sentence-transformers | Local embeddings (384-dim, all-MiniLM-L6-v2) — no Ollama needed |
+| sentence-transformers | Local embeddings (384-dim, all-MiniLM-L6-v2), no Ollama needed |
 | Dynamic vector dimensions | Collection created with actual embedding size, not hardcoded 768 |
 | Lowercase BM25 tokenization | Case-insensitive keyword matching |
 | qdrant-client v1.17+ compat | Uses `query_points()` with fallback to `search()` for older versions |
@@ -346,6 +340,7 @@ Environment variables (see `.env.example`):
 | `CHUNK_SIZE` | 512 | Text chunk size |
 | `CHUNK_OVERLAP` | 64 | Chunk overlap |
 | `TOP_K` | 5 | Default chunks to retrieve |
+| `RRF_K` | 60 | RRF smoothing constant for hybrid retrieval |
 | `RETRIEVAL_MODE` | hybrid | dense, sparse, or hybrid |
 | `QUERY_CACHE_ENABLED` | true | Enable query caching |
 | `MLFLOW_TRACKING_URI` | http://mlflow:5000 | MLflow server |
@@ -357,50 +352,82 @@ Environment variables (see `.env.example`):
 
 ## Evaluation
 
-Run RAGAs evaluation:
+I measure retrieval on a public benchmark, not on documents I wrote around my own questions. The full explanation, including why my earlier 0.94 hit@5 meant almost nothing, is in [docs/LEARNING.md](docs/LEARNING.md).
+
+### Retrieval on BEIR SciFact
+
+[BEIR SciFact](https://github.com/beir-cellar/beir), test split: 5,183 scientific abstracts, 300 claims as queries, 339 relevance labels. The benchmark runs the app's own `Retriever`, so it uses the same BM25 tokenizer, Qdrant search and RRF code as the API. Each abstract is indexed whole. Numbers are means over the 300 queries, with a 95% bootstrap interval from 1,000 resamples at seed 0. Source: [`eval/results/scifact_retrieval.md`](eval/results/scifact_retrieval.md).
+
+| method | recall@5 | recall@10 | MRR@10 | nDCG@10 |
+|---|---|---|---|---|
+| BM25 | 0.727 [0.677, 0.773] | 0.776 [0.727, 0.820] | 0.618 [0.569, 0.666] | 0.652 [0.604, 0.697] |
+| dense (all-MiniLM-L6-v2) | 0.738 [0.691, 0.784] | 0.783 [0.737, 0.828] | 0.605 [0.556, 0.648] | 0.645 [0.598, 0.688] |
+| hybrid (RRF, k = 60) | 0.757 [0.711, 0.802] | 0.836 [0.796, 0.875] | 0.648 [0.601, 0.691] | 0.690 [0.647, 0.729] |
+
+Hybrid beats BM25 by +0.038 nDCG@10 [+0.015, +0.061] and dense by +0.045 [+0.025, +0.069], measured as paired differences on the same queries. BM25 and dense are tied, at -0.007 [-0.047, +0.029].
+
+**Check against the published baseline.** The BEIR paper reports BM25 nDCG@10 = 0.665 on SciFact, and Pyserini's flat BM25 gets 0.679. Mine is 0.652, which is 0.013 and 0.027 lower; both published values are inside my interval. I expected a small gap, because mine is a simpler BM25. It is `rank_bm25` with default parameters and a tokenizer that neither stems nor drops stopwords.
+
+### Ablation
+
+| change | nDCG@10 | difference vs hybrid k = 60 |
+|---|---|---|
+| RRF k = 10 | 0.693 [0.650, 0.732] | +0.003 [-0.000, +0.007] |
+| RRF k = 100 | 0.690 [0.647, 0.729] | -0.000 [-0.000, +0.000] |
+| hybrid + query rewrite (llama3.2:3b) | 0.627 [0.579, 0.672] | -0.063 [-0.099, -0.032] |
+
+The RRF constant makes no difference worth tuning here. Query rewrite makes retrieval worse for every method. BM25 falls from 0.652 to 0.524 and dense from 0.645 to 0.580. All 300 rewrites start with a preamble like "Here is a rewritten version of the question", the median rewrite is 97 words against 12 for the original claim, and some flip the claim's meaning. So I turned rewrite off by default in the API, which is also the setting the main table measures.
+
+### Answer quality on 50 claims
+
+50 SciFact claims (seed 0) with a gold SUPPORT or CONTRADICT label. The pipeline runs with the API defaults (hybrid, top 5, no rewrite) and the answer must start with SUPPORTED, CONTRADICTED or NOT ENOUGH INFORMATION. Generator: `llama3.2:3b` on Ollama. Judge: Claude Sonnet via the Claude CLI, through the app's `claude` provider, one call per answer. Source: [`eval/results/scifact_answers.md`](eval/results/scifact_answers.md).
+
+| metric | value (95% bootstrap interval, n) |
+|---|---|
+| verdict accuracy, no judge | 0.760 [0.640, 0.860], n = 50 |
+| verdict accuracy, gold abstract in top 5 | 0.750 [0.604, 0.854], n = 48 |
+| faithfulness, judged | 0.850 [0.780, 0.913], n = 50 |
+| answer relevance 1 to 5, judged | 3.86 [3.50, 4.20], n = 50 |
+| answer relevance 4 or 5, judged | 0.62 [0.48, 0.76], n = 50 |
+
+The generator answered 23 SUPPORTED, 22 CONTRADICTED and 5 NOT ENOUGH INFORMATION; the gold labels are 32 SUPPORT and 18 CONTRADICT. The gold abstract was in the top 5 for 48 of the 50 claims. All 12 wrong verdicts are among those 48, so the errors come from the 3B model misreading evidence it had, not from retrieval misses.
+
+Verdict accuracy needs no judge. It compares the answer's verdict with SciFact's label. Faithfulness is the share of the answer's statements the judge finds supported by the five retrieved abstracts. Relevance is the judge's 1 to 5 rating. Every judge prompt and raw reply is in `eval/results/scifact_answers.json`, and `python -m eval.answer_quality rescore` recomputes the numbers without calling a model. Rerunning the judge itself needs a Claude subscription and the Claude CLI.
+
+This sample can't show small effects. With 50 answers the intervals are wide, so only large differences are visible. There is one judge and no human check of its labels, so I don't know how often it is wrong or which way it leans. And a faithful answer is not always a correct one, which is why I also report verdict accuracy.
+
+### Regression check in CI
+
+`python -m eval.regression` reruns BM25 and hybrid on all 300 queries, in about 10 to 25 s and compares them with [`eval/baseline_scifact.json`](eval/baseline_scifact.json). CI fails if any metric drops more than 0.01. CI does not load the embedding model. The dense half of hybrid comes from the committed rankings in `eval/results/scifact_dense_top20.json`. So CI catches changes to BM25, tokenization, RRF and the fusion logic, but not to the embedding model or Qdrant search.
+
+### Reproduce
 
 ```bash
-python -m eval.run_eval
+pip install -r requirements.txt
+python -m eval.download_scifact             # pinned sha256, data not committed
+python -m eval.run_benchmark --rewrite      # retrieval table and ablation (rewrites are cached in eval/results)
+python -m eval.regression                   # the CI gate
+python -m eval.answer_quality generate      # needs Ollama with llama3.2:3b
+python -m eval.answer_quality judge         # needs the Claude CLI and a subscription
+python -m eval.answer_quality rescore       # recompute answer scores from the saved file
 ```
 
-Results are saved to `eval/results/run_YYYY-MM-DD.json` and logged to MLflow.
+Or `make eval` for the first three. Each result file records the command, git commit, dataset checksum, model names, seed and date. I ran them on a Windows laptop with a 4 GB GPU; the retrieval benchmark used CPU only.
 
-### RAGAs Metrics
-
-| Metric | Target | Description |
-|--------|--------|-------------|
-| Faithfulness | > 0.75 | Is answer grounded in context? |
-| Answer Relevancy | > 0.80 | Does answer address the question? |
-| Context Recall | > 0.70 | Did retrieval fetch needed chunks? |
-| Context Precision | > 0.75 | Were retrieved chunks relevant? |
-
-## MLflow Experiments
-
-Compare different configurations:
-
-```python
-from mlflow_tracking.log_experiment import MLflowTracker
-
-tracker = MLflowTracker()
-tracker.log_experiment(
-    config={"chunk_size": 512, "retrieval_mode": "hybrid"},
-    metrics={"faithfulness": 0.85, "answer_relevancy": 0.82}
-)
-```
+SciFact (Wadden et al., 2020) is licensed CC BY-NC 2.0. The dataset is not in this repo, but `eval/results/scifact_answers.json` quotes the abstracts each answer was given, because the judge prompts include them.
 
 ## Limitations
 
-- **The hit@5 number is an upper bound.** The current evaluation corpus (`eval/corpus.md`) contains the question text itself: `eval/build_corpus.py` writes each question as the heading above its gold context. Retrieval therefore gets the answer's section plus a matching heading, and hit@5 measures far less than it appears to. A rebuilt evaluation on real documents is planned and not done.
-- **The eval corpus is easy.** `eval/build_corpus.py` builds `eval/corpus.md` from the golden set's own contexts, one short section per question. Every answer sits in a section written for it, with few distractors. The 0.94 hit@5 in `eval/results/run_2026-05-01.json` is retrieval on that corpus, not on long, messy documents.
-- **The test set is small and narrow.** 50 questions, all about LLM tooling: LangGraph, RAG, RAGAs, vector databases, fine-tuning. Three miss at k=5, one of them "What does PEFT stand for and what does it enable?".
-- **A hit is a string match.** A question counts as a hit when a retrieved chunk contains the first 60 characters of its ground-truth context. If a chunk boundary falls inside those 60 characters, a correct retrieval scores as a miss. A hit also says nothing about whether the answer is right.
-- **Citation presence checks the format only.** It looks for `[Source N]` in the answer. It doesn't check that source N supports the sentence it's attached to.
-- **No LLM-judge scores are committed.** `eval/run_eval.py` computes the four RAGAs metrics, but no RAGAs run is in the repo. The RAGAs table above lists targets, and the numbers in the MLflow snippet are an example.
-- **CI doesn't run the eval.** CI runs the 29 unit tests only. `eval/check_regression.py` runs when I run it, and compares hit@k, citation presence and the RAGAs scores, not latency. Only one run is committed, so there is no baseline yet.
-- **It's slow on a small local model.** With `llama3.2:3b` the same run took 4.2 s median and 8.9 s p95 end to end. The run file doesn't record the hardware.
+- **Retrieval is measured on whole abstracts, not on the API's chunks.** The API splits uploads into 512-character chunks; the benchmark indexes each abstract as one document, the way BEIR scores retrieval. Chunking may cost recall that these numbers don't show.
+- **One dataset.** SciFact is scientific claims against abstracts. Results on other domains, longer documents or real user questions can differ.
+- **The answer sample is small and has one judge.** See above. The faithfulness and relevance numbers are from one judge on 50 answers.
+- **The query-rewrite result is for one small model and the current prompt.** A stronger model or a prompt that returns only the query might help; that is untested.
+- **No latency numbers.** I removed the old 4.2 s median. It was measured on the old corpus, and the run did not record the hardware. I have not measured latency since.
+- **CI uses cached dense rankings.** A change to the embedding model or the Qdrant search path needs a manual `python -m eval.run_benchmark`.
 - **Retrieval state lives in one process.** The BM25 index is an in-memory singleton, rebuilt over the whole corpus on every upload. Two workers would hold two different indexes, and upload time grows with the corpus.
 - **Uploading a file twice indexes it twice.** Each chunk gets a random UUID, and there is no endpoint to delete a document.
 - **No auth, one shared collection.** Anyone who can reach the API can upload, query and see every document. Nothing is permission-aware.
+- **The API key in the UI is kept in localStorage.** Document text and answers are now rendered as text, which closes the injection path I know of, but any script running on the page could still read the key.
 
 ## Testing
 
@@ -433,16 +460,25 @@ rag-eval-system/
 │   ├── models/
 │   │   └── schemas.py     # Pydantic models
 │   ├── cache/
-│   │   ├── query_cache.py  # LRU query cache
+│   │   ├── query_cache.py  # exact-match response cache
 │   │   └── embedding_cache.py # Embedding cache
 │   └── workers/           # Async workers
 ├── ui/
 │   └── index.html        # Web UI
 ├── eval/
-│   ├── dataset.py        # Evaluation dataset
-│   └── run_eval.py       # RAGAs evaluation
+│   ├── download_scifact.py # pinned dataset download
+│   ├── bench.py          # runs the app's Retriever over BEIR
+│   ├── metrics.py        # recall, MRR, nDCG, bootstrap
+│   ├── run_benchmark.py  # main table and ablation
+│   ├── answer_quality.py # 50-claim answer check
+│   ├── regression.py     # CI regression gate
+│   ├── baseline_scifact.json
+│   └── results/          # committed result files
 ├── mlflow_tracking/
 │   └── log_experiment.py  # MLflow logging
+├── docs/
+│   ├── LEARNING.md       # how the evaluation works
+│   └── EXERCISES.md      # things to try next
 ├── tests/
 ├── docker-compose.yml
 ├── Dockerfile
@@ -462,8 +498,8 @@ rag-eval-system/
 | Qdrant | Vector database |
 | LangChain | RAG orchestration |
 | FastAPI | REST API |
-| RAGAs | Evaluation metrics |
-| MLflow | Experiment tracking |
+| BEIR SciFact | Retrieval benchmark (recall, MRR, nDCG with bootstrap intervals) |
+| MLflow | Experiment tracking service in docker-compose (the SciFact eval writes JSON result files, not MLflow runs) |
 | Docker | Containerization |
 
 ## Cloud Deployment
