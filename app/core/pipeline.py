@@ -54,7 +54,7 @@ class RAGPipeline:
 
     def effective_settings(
         self,
-        rewrite_query: bool = True,
+        rewrite_query: bool = False,
         retrieval_mode: Optional[str] = None,
         max_chunks: Optional[int] = None,
         model: Optional[str] = None,
@@ -81,7 +81,7 @@ class RAGPipeline:
     def query(
         self,
         question: str,
-        rewrite_query: bool = True,
+        rewrite_query: bool = False,
         retrieval_mode: Optional[str] = None,
         max_chunks: Optional[int] = None,
         model: Optional[str] = None,
