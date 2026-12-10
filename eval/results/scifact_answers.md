@@ -10,8 +10,8 @@
 |---|---|
 | verdict accuracy (no judge) | 0.760 [0.640, 0.860] (n=50) |
 | verdict accuracy, gold abstract in top 5 | 0.750 [0.604, 0.854] (n=48) |
-| faithfulness (judged) | not run |
-| answer relevance 1-5 (judged) | not run |
-| answer relevance 4 or 5 (judged) | not run |
+| faithfulness (judged) | 0.889 [0.667, 1.000] (n=3) |
+| answer relevance 1-5 (judged) | 2.667 [2.000, 3.000] (n=3) |
+| answer relevance 4 or 5 (judged) | 0.000 [0.000, 0.000] (n=3) |
 
-Verdicts given: {'NOT ENOUGH INFORMATION': 5, 'CONTRADICTED': 22, 'SUPPORTED': 23, None: 0}. Judge replies that could not be parsed: 0 of 0.
+Verdicts given: {'NOT ENOUGH INFORMATION': 5, 'CONTRADICTED': 22, 'SUPPORTED': 23, None: 0}. Judge replies that could not be parsed: 0 of 3.
