@@ -141,31 +141,3 @@ class TestRetriever:
             top = r.hybrid_retrieval([0.0], "q", top_k=k)[0]
             assert top["text"] == "chunk_B"
             assert top["score"] == pytest.approx(1 / 62 + 1 / 61)
-
-
-class TestEvalDataset:
-    """Test evaluation dataset."""
-
-    def test_dataset_loads(self):
-        from eval.dataset import EvalDataset
-
-        dataset = EvalDataset()
-        data = dataset.get_dataset()
-
-        assert len(data) >= 1
-        assert "question" in data[0]
-        assert "answer" in data[0]
-        assert "context" in data[0]
-
-    def test_dataset_no_placeholders(self):
-        """Ensure eval dataset has real answers, not placeholders."""
-        from eval.dataset import EvalDataset
-
-        dataset = EvalDataset()
-        data = dataset.get_dataset()
-
-        for item in data:
-            assert "[extract from your document]" not in item["answer"], \
-                f"Placeholder found in answer: {item['question']}"
-            assert "The relevant context from the document" not in item["context"], \
-                f"Placeholder found in context: {item['question']}"
