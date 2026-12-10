@@ -192,11 +192,13 @@ def judge_prompt(it: Dict) -> str:
 
 
 def cmd_judge() -> int:
-    from app.core.generator import Generator
+    # Built exactly like app.core.generator._build_claude_code_llm (the app's "claude"
+    # provider), imported directly so this step does not need the Ollama/OpenAI stack.
+    from langchain_claude_code import ChatClaudeCode
 
     state = json.loads(OUT.read_text(encoding="utf-8"))
     items = state["items"]
-    llm = Generator(model=JUDGE, provider="claude").llm
+    llm = ChatClaudeCode(model=JUDGE, permission_mode="default")
     calls = 0
     stopped = None
     for i, it in enumerate(items, 1):
