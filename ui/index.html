@@ -43,6 +43,7 @@
         .message:hover .actions { opacity: 1; }
         .action-btn { background: rgba(255,255,255,0.1); border: none; color: #888; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; }
         .action-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
+        .message .content { white-space: pre-wrap; }
         .message .sources { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.8rem; color: #888; }
         .message .source-item { padding: 6px 10px; background: rgba(0,0,0,0.2); border-radius: 4px; margin-top: 6px; font-size: 0.75rem; }
         .message .source-header { display: flex; justify-content: space-between; color: #00d9ff; margin-bottom: 4px; }
@@ -255,7 +256,7 @@
 
             // Update datalist options
             modelSuggestions.innerHTML = (models[settings.provider] || models.ollama)
-                .map(m => `<option value="${m}">`).join('');
+                .map(m => `<option value="${escapeHtml(m)}">`).join('');
             
             // Set default model for provider
             if (!settings.model || settings.model === 'llama3.2') {
@@ -327,7 +328,7 @@
             if (!list || !list.length) return;
             const modelInput = document.getElementById('modelInput');
             document.getElementById('modelSuggestions').innerHTML =
-                list.map(m => `<option value="${m}">`).join('');
+                list.map(m => `<option value="${escapeHtml(m)}">`).join('');
             if (forceReset || !settings.model || !list.includes(settings.model)) {
                 settings.model = list.includes(settings.model) ? settings.model : list[0];
                 modelInput.value = settings.model;
@@ -372,13 +373,13 @@
 
                 if (response.ok) {
                     uploadStatus.className = 'status success';
-                    uploadStatus.innerHTML = `✅ Indexed <strong>${data.chunks_indexed}</strong> chunks using <em>${data.embed_model}</em>`;
+                    uploadStatus.innerHTML = `✅ Indexed <strong>${escapeHtml(data.chunks_indexed)}</strong> chunks using <em>${escapeHtml(data.embed_model)}</em>`;
                 } else {
                     throw new Error(data.detail || 'Upload failed');
                 }
             } catch (error) {
                 uploadStatus.className = 'status error';
-                uploadStatus.innerHTML = `❌ Error: ${error.message} <button class="action-btn" onclick="this.closest('input').click()">Retry</button>`;
+                uploadStatus.innerHTML = `❌ Error: ${escapeHtml(error.message)} <button class="action-btn" onclick="this.closest('input').click()">Retry</button>`;
             } finally {
                 uploadProgress.classList.remove('active');
                 fileInput.value = '';
@@ -435,7 +436,7 @@
 
             addMessage(question, 'user');
             questionInput.value = '';
-            const loadingMsg = addMessage('<span class="spinner"></span>Thinking...', 'assistant');
+            const loadingMsg = addMessage('<span class="spinner"></span>Thinking...', 'assistant', true);
 
             abortController = new AbortController();
 
@@ -477,15 +478,27 @@
                     }
 
                     if (data.sources?.length) {
+                        // Document text is untrusted: build nodes and set textContent, never innerHTML.
                         const sourcesDiv = document.createElement('div');
                         sourcesDiv.className = 'sources';
-                        sourcesDiv.innerHTML = '<strong>Sources:</strong>';
+                        const title = document.createElement('strong');
+                        title.textContent = 'Sources:';
+                        sourcesDiv.appendChild(title);
                         data.sources.forEach((src, i) => {
-                            sourcesDiv.innerHTML += `
-                                <div class="source-item">
-                                    <div class="source-header"><span>Source ${i+1}</span><span>${(src.score * 100).toFixed(1)}%</span></div>
-                                    ${src.text.substring(0, 200)}${src.text.length > 200 ? '...' : ''}
-                                </div>`;
+                            const item = document.createElement('div');
+                            item.className = 'source-item';
+                            const header = document.createElement('div');
+                            header.className = 'source-header';
+                            const label = document.createElement('span');
+                            label.textContent = `Source ${i + 1}`;
+                            const score = document.createElement('span');
+                            score.textContent = `${(Number(src.score) * 100).toFixed(1)}%`;
+                            header.append(label, score);
+                            const body = document.createElement('div');
+                            const text = String(src.text ?? '');
+                            body.textContent = text.length > 200 ? text.substring(0, 200) + '...' : text;
+                            item.append(header, body);
+                            sourcesDiv.appendChild(item);
                         });
                         answerDiv.appendChild(sourcesDiv);
                     }
@@ -493,7 +506,7 @@
                     if (data.latency_ms) {
                         const latency = document.createElement('div');
                         latency.className = 'latency';
-                        latency.innerHTML = `Latency: ${Math.round(data.latency_ms)}ms | Mode: ${data.retrieval_mode}`;
+                        latency.textContent = `Latency: ${Math.round(data.latency_ms)}ms | Mode: ${data.retrieval_mode}`;
                         answerDiv.appendChild(latency);
                     }
 
@@ -502,7 +515,7 @@
                     actions.className = 'actions';
                     actions.innerHTML = `
                         <button class="action-btn" onclick="copyMessage(this)">Copy</button>
-                        <button class="action-btn" onclick="regenerateMessage(this, '${data.answer.replace(/'/g, "\\'")}')">Retry</button>`;
+                        <button class="action-btn" onclick="regenerateMessage(this)">Retry</button>`;
                     answerDiv.appendChild(actions);
                 } else {
                     addMessage(`❌ Error: ${data.detail}`, 'assistant');
@@ -524,13 +537,29 @@
             }
         }
 
-        function addMessage(html, type) {
+        // Escape text before it goes into an HTML string. Answers, sources, errors and
+        // model names all come from outside the page and may contain markup.
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // text is shown as plain text unless trustedHtml is true (only for markup
+        // written in this file, such as the spinner).
+        function addMessage(text, type, trustedHtml = false) {
             const emptyState = messages.querySelector('.empty-state');
             if (emptyState) emptyState.remove();
 
             const div = document.createElement('div');
             div.className = `message ${type}`;
-            div.innerHTML = `<div class="content">${html}</div>`;
+            const content = document.createElement('div');
+            content.className = 'content';
+            if (trustedHtml) content.innerHTML = text; else content.textContent = text;
+            div.appendChild(content);
             messages.appendChild(div);
             messages.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
             return div;
@@ -546,7 +575,7 @@
         };
 
         // Regenerate (re-send last question)
-        window.regenerateMessage = function(btn, lastAnswer) {
+        window.regenerateMessage = function(btn) {
             btn.closest('.message').remove();
             messageCount -= 2;
             updateStats();
