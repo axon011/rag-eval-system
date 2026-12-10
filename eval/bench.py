@@ -51,6 +51,7 @@ class Bench:
     """
 
     def __init__(self, corpus: Corpus, embedder=None, batch_size: int = 256):
+        # shortcut: one point per whole abstract, while the API indexes 512-char chunks, so chunking losses are not measured. upgrade: when evaluating the API path or documents longer than ~2,000 chars, chunk with the app loader and max-pool chunk ranks per document.
         self.doc_ids: List[str] = list(corpus)
         texts = [corpus[d] for d in self.doc_ids]
         self.embedder = embedder

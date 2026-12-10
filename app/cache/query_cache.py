@@ -33,6 +33,7 @@ class QueryCache:
         self.hits = 0
         self.misses = 0
 
+    # shortcut: exact-match key, so a reworded question misses. upgrade: if /query/cache/stats shows a hit rate under ~10% on real traffic, add an embedding-similarity lookup with a tuned threshold.
     def _hash(self, question: str, settings: Optional[Dict[str, Any]] = None) -> str:
         """Exact-match key: the normalized question plus every setting that changes the answer.
 
