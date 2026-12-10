@@ -42,6 +42,7 @@ N_SAMPLE = 50
 SEED = 0
 TOP_K = 5
 GENERATOR = "llama3.2:3b"
+# shortcut: one judge on 50 answers, no human agreement check. upgrade: before comparing two systems whose faithfulness differs by less than ~0.1, add a second judge or human labels for at least 50 answers.
 JUDGE = "sonnet"  # Claude Sonnet through the repo's `claude` provider (Claude CLI)
 MAX_JUDGE_CALLS = 150
 EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"

@@ -29,7 +29,7 @@ BASELINE = HERE / "baseline_scifact.json"
 DENSE_CACHE = HERE / "results" / "scifact_dense_top20.json"
 # Both runs are deterministic, so on unchanged code the numbers match exactly.
 # The margin only leaves room for floating-point and library-version noise.
-MARGIN = 0.01  # absolute drop allowed on any metric, e.g. nDCG@10 0.650 -> 0.640 fails at 0.639
+MARGIN = 0.01  # absolute drop allowed on any metric: a 0.650 baseline fails below 0.640
 
 
 def current_metrics() -> Dict[str, Dict[str, float]]:
@@ -37,6 +37,7 @@ def current_metrics() -> Dict[str, Dict[str, float]]:
     cache = json.loads(DENSE_CACHE.read_text(encoding="utf-8"))
     if cache["dataset"] != DATASET_VERSION:
         raise RuntimeError(f"dense cache is for {cache['dataset']}, data is {DATASET_VERSION}")
+    # shortcut: hybrid uses cached dense rankings, so a change to the embedding model or Qdrant search is not checked in CI. upgrade: when CI can cache the MiniLM weights (~90 MB) and spare ~5 min, embed queries live here.
     bench = Bench(corpus)  # BM25 only; no embedding model
     return {
         "bm25": mean_only(bench.rank(queries, "sparse", 10), qrels),

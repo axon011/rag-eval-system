@@ -195,6 +195,7 @@ _shared: Optional[RAGPipeline] = None
 _shared_lock = threading.Lock()
 
 
+# shortcut: one pipeline (and one in-memory BM25 index) per process. upgrade: once the API runs more than one worker, move BM25 to a shared index such as Qdrant sparse vectors.
 def get_pipeline() -> RAGPipeline:
     """One pipeline per process: the embedding model and LLM client load once.
 
