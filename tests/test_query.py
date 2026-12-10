@@ -159,3 +159,21 @@ class TestRAGPipeline:
         assert "llm_model" in config
         assert "retrieval_mode" in config
         assert "top_k" in config
+
+    def test_pipeline_returns_full_source_text(self):
+        """Regression: sources were cut to 200 chars, and the old eval scored the cut text."""
+        from app.core.pipeline import RAGPipeline
+
+        long_text = "word " * 120  # 600 chars
+        retriever = MagicMock()
+        retriever.retrieve.return_value = [{"text": long_text, "score": 0.5, "chunk_index": 7}]
+        embedder = MagicMock()
+        embedder.embed_query.return_value = [0.0] * 4
+        generator = MagicMock()
+        generator.generate.return_value = "answer"
+
+        pipeline = RAGPipeline(embedder=embedder, retriever=retriever, generator=generator)
+        result = pipeline.query("q", rewrite_query=False)
+
+        assert result["sources"][0]["text"] == long_text
+        assert result["sources"][0]["chunk_index"] == 7
