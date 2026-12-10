@@ -27,7 +27,8 @@ class Retriever:
         qdrant_host: Optional[str] = None,
         qdrant_port: Optional[int] = None,
         collection_name: Optional[str] = None,
-        top_k: int = 5
+        top_k: int = 5,
+        qdrant_mode: Optional[str] = None,
     ):
         self.qdrant_host = qdrant_host or os.getenv("QDRANT_HOST", "qdrant")
         self.qdrant_port = int(os.getenv("QDRANT_PORT", "6333"))
@@ -40,7 +41,7 @@ class Retriever:
         #   local   — on-disk local storage, survives restarts, NO server/container
         #             needed (durable single-process store; the app is the only writer)
         #   server  — a running Qdrant instance over host:port
-        qdrant_mode = os.getenv("QDRANT_MODE", "server").lower()
+        qdrant_mode = (qdrant_mode or os.getenv("QDRANT_MODE", "server")).lower()
         if qdrant_mode == "memory":
             self.client = QdrantClient(location=":memory:")
         elif qdrant_mode in ("local", "disk", "path"):
