@@ -115,29 +115,32 @@ class TestRetriever:
         assert best_idx == 0, f"Expected chunk 0 to score highest, got chunk {best_idx}"
 
     def test_rrf_fusion(self):
-        """Test Reciprocal Rank Fusion scoring."""
-        # Simulate RRF manually
-        k = 60
-        dense_results = [
+        """RRF via the real Retriever code: constant is 60 and independent of top_k."""
+        from app.core.retriever import Retriever
+
+        dense = [
             {"text": "chunk_A", "score": 0.9, "method": "dense"},
             {"text": "chunk_B", "score": 0.8, "method": "dense"},
         ]
-        sparse_results = [
+        sparse = [
             {"text": "chunk_B", "score": 4.2, "method": "sparse"},
             {"text": "chunk_C", "score": 3.1, "method": "sparse"},
         ]
+        fused = {d["text"]: d["score"] for d in Retriever._reciprocal_rank_fusion([dense, sparse])}
+        assert fused["chunk_B"] == pytest.approx(1 / 62 + 1 / 61)
+        assert fused["chunk_A"] == pytest.approx(1 / 61)
+        assert fused["chunk_B"] > fused["chunk_A"] > fused["chunk_C"]
 
-        doc_scores = {}
-        for results in [dense_results, sparse_results]:
-            for rank, result in enumerate(results):
-                key = result["text"]
-                if key not in doc_scores:
-                    doc_scores[key] = 0.0
-                doc_scores[key] += 1.0 / (k + rank + 1)
-
-        # chunk_B appears in both lists → highest combined score
-        assert doc_scores["chunk_B"] > doc_scores["chunk_A"]
-        assert doc_scores["chunk_B"] > doc_scores["chunk_C"]
+        # Regression: hybrid_retrieval used to pass top_k as the RRF constant, so scores
+        # changed with top_k. Same inputs, different top_k -> same score for chunk_B.
+        r = Retriever.__new__(Retriever)
+        r.top_k = 5
+        r.dense_retrieval = lambda vec, top_k=5: dense
+        r.sparse_retrieval = lambda q, top_k=5: sparse
+        for k in (1, 3, 10):
+            top = r.hybrid_retrieval([0.0], "q", top_k=k)[0]
+            assert top["text"] == "chunk_B"
+            assert top["score"] == pytest.approx(1 / 62 + 1 / 61)
 
 
 class TestEvalDataset:

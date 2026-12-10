@@ -224,12 +224,13 @@ class Retriever:
         dense_results = self.dense_retrieval(query_vector, top_k=k * 2)
         sparse_results = self.sparse_retrieval(query, top_k=k * 2)
         
-        combined = self._reciprocal_rank_fusion([dense_results, sparse_results], k=k)
+        # The RRF constant is fixed at 60; top_k only limits how many results are returned.
+        combined = self._reciprocal_rank_fusion([dense_results, sparse_results])
         
         return combined[:k]
 
+    @staticmethod
     def _reciprocal_rank_fusion(
-        self, 
         results_list: List[List[Dict]], 
         k: int = 60
     ) -> List[Dict[str, Any]]:
