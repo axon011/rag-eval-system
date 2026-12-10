@@ -3,8 +3,7 @@
 The eval dataset's `context` field is the ground-truth supporting text for
 each question. Concatenating those into one document gives us a corpus the
 50 golden questions can actually retrieve against — which is what we need
-to produce honest eval results without depending on Perinet's private
-corpus.
+to run the eval without a separate document corpus.
 
 Output: `eval/corpus.md`. Each context becomes a `## Topic N` section so
 chunking has natural boundaries.

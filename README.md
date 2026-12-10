@@ -2,7 +2,7 @@
 
 A RAG (Retrieval-Augmented Generation) Q&A API system with a full evaluation pipeline using RAGAs metrics and MLflow experiment tracking. Features a modern web UI with support for multiple LLM providers.
 
-![CI](https://github.com/axon011/rag-eval-system/workflows/CI/badge.svg)
+![CI](https://github.com/axon011/rag-eval-system/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.11+-blue)
 ![Docker](https://img.shields.io/badge/docker-ready-blue)
 
@@ -62,7 +62,7 @@ A RAG (Retrieval-Augmented Generation) Q&A API system with a full evaluation pip
 - **29 unit tests** in CI: loaders, retriever (BM25/RRF), schemas, pipeline, workers, evaluation dataset validation
 - **PDF/Markdown/TXT Ingestion**: Automatic text extraction, chunking (512 chars, 64 overlap), and indexing
 - **Query Rewriting**: LLM-powered query expansion for better retrieval
-- **Caching**: LRU caching for embeddings and queries with TTL
+- **Caching**: LRU cache for embeddings, and an exact-match query cache (SHA-256 of the question text, with TTL). It is not a semantic cache: a reworded question misses.
 
 ## Quick Start
 
@@ -74,11 +74,11 @@ No Docker, no Ollama, no external servers needed. Uses in-memory Qdrant + senten
 git clone https://github.com/axon011/rag-eval-system.git
 cd rag-eval-system
 pip install -r requirements.txt
-cp .env.local .env    # Uses in-memory Qdrant + sentence-transformers
+# create a .env file with the settings below (there is no .env.local in the repo)
 python -m uvicorn app.main:app --port 8000
 ```
 
-**`.env.local` config:**
+**`.env` for this mode:**
 ```env
 QDRANT_MODE=memory
 EMBED_PROVIDER=sentence-transformers
@@ -101,7 +101,11 @@ cd rag-eval-system
 docker-compose up -d
 ```
 
-3. Wait for services to initialize (first run will pull Docker images and Ollama models)
+3. Wait for the containers to start, then pull the Ollama models once. Compose does not pull them for you:
+```bash
+docker exec rag-ollama ollama pull llama3.2
+docker exec rag-ollama ollama pull nomic-embed-text
+```
 
 4. Verify services:
 ```bash
@@ -386,6 +390,7 @@ tracker.log_experiment(
 
 ## Limitations
 
+- **The hit@5 number is an upper bound.** The current evaluation corpus (`eval/corpus.md`) contains the question text itself: `eval/build_corpus.py` writes each question as the heading above its gold context. Retrieval therefore gets the answer's section plus a matching heading, and hit@5 measures far less than it appears to. A rebuilt evaluation on real documents is planned and not done.
 - **The eval corpus is easy.** `eval/build_corpus.py` builds `eval/corpus.md` from the golden set's own contexts, one short section per question. Every answer sits in a section written for it, with few distractors. The 0.94 hit@5 in `eval/results/run_2026-05-01.json` is retrieval on that corpus, not on long, messy documents.
 - **The test set is small and narrow.** 50 questions, all about LLM tooling: LangGraph, RAG, RAGAs, vector databases, fine-tuning. Three miss at k=5, one of them "What does PEFT stand for and what does it enable?".
 - **A hit is a string match.** A question counts as a hit when a retrieved chunk contains the first 60 characters of its ground-truth context. If a chunk boundary falls inside those 60 characters, a correct retrieval scores as a miss. A hit also says nothing about whether the answer is right.
