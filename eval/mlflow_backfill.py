@@ -40,7 +40,7 @@ SOURCE = "backfill"
 
 def records(results_dir: Path = RESULTS) -> List[RunRecord]:
     out = []
-    for kind, (path, fn) in FILES.items():
+    for path, fn in FILES.values():
         p = results_dir / path.name
         if p.exists():
             out.append(fn(json.loads(p.read_text(encoding="utf-8")), p))
