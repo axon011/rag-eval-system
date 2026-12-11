@@ -1,0 +1,3581 @@
+{
+ "provenance": {
+  "command": "python -m eval.ragas_run",
+  "git_commit": "106d3c7be80783dd1ad6080a17799aa216108826",
+  "git_dirty": false,
+  "date_utc": "2026-12-11T10:35:48Z",
+  "python": "3.11.14",
+  "platform": "Windows AMD64",
+  "packages": {
+   "sentence-transformers": "6.3.0",
+   "torch": "2.15.0+cpu",
+   "numpy": "2.4.6",
+   "langchain-community": "0.4.2"
+  },
+  "dataset": "beir-scifact sha256:536e14446a0b",
+  "answers_file": "eval/results/scifact_answers.json",
+  "generator": "ollama llama3.2:3b",
+  "top_k": 5,
+  "judge": "Claude sonnet via Claude CLI (app provider 'claude'), no local settings loaded",
+  "judge_options": {
+   "setting_sources": []
+  },
+  "ragas_version": "0.4.4",
+  "embed_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "metric_variants": {
+   "faithfulness": "ragas.metrics.collections.Faithfulness (LLM: statement split + NLI, 2 calls)",
+   "answer_relevancy": "ragas.metrics.collections.AnswerRelevancy (LLM + embeddings, strictness=2)",
+   "context_recall": "ragas.metrics.collections.ContextRecall (LLM, reference = SciFact gold rationale sentences)",
+   "context_precision": "ragas.metrics.IDBasedContextPrecision (no LLM, reference ids = SciFact qrels)"
+  },
+  "judge_calls": {
+   "this_run": 0,
+   "replies_used": 250,
+   "total": 354,
+   "cap": 400
+  },
+  "cache_file": "eval/results/scifact_ragas_cache.jsonl",
+  "stopped": null
+ },
+ "summary": {
+  "faithfulness": {
+   "mean": 0.7123095238095237,
+   "ci_low": 0.6335053571428573,
+   "ci_high": 0.780479761904762,
+   "n": 50
+  },
+  "answer_relevancy": {
+   "mean": 0.6607528811573516,
+   "ci_low": 0.5909104507431002,
+   "ci_high": 0.7211014019026059,
+   "n": 50
+  },
+  "context_recall": {
+   "mean": 0.96,
+   "ci_low": 0.91,
+   "ci_high": 1.0,
+   "n": 50
+  },
+  "context_precision": {
+   "mean": 0.21599999999999997,
+   "ci_low": 0.192,
+   "ci_high": 0.2400999999999999,
+   "n": 50
+  }
+ },
+ "context_precision_ceiling": 0.24799999999999997,
+ "comparison": {
+  "n": 50,
+  "ragas_mean": 0.7123095238095237,
+  "own_mean": 0.8496666666666667,
+  "mean_difference": {
+   "mean": -0.13735714285714287,
+   "ci_low": -0.19216964285714286,
+   "ci_high": -0.08668928571428572,
+   "n": 50
+  },
+  "spearman": {
+   "mean": 0.6786352160103943,
+   "n": 50,
+   "ci_low": 0.47684217828155356,
+   "ci_high": 0.8167018509185716
+  },
+  "exactly_equal": 14,
+  "within_0.1": 20,
+  "ragas_lower": 32,
+  "ragas_higher": 4,
+  "largest_disagreements": [
+   {
+    "id": "48",
+    "ragas_minus_own": -0.6071428571428572
+   },
+   {
+    "id": "3",
+    "ragas_minus_own": -0.5
+   },
+   {
+    "id": "1029",
+    "ragas_minus_own": -0.5
+   },
+   {
+    "id": "1163",
+    "ragas_minus_own": -0.5
+   }
+  ],
+  "verdict_statements": {
+   "statements": 249,
+   "verdict_statements": 57,
+   "verdict_statements_unsupported": 38,
+   "unsupported": 70,
+   "faithfulness_without_verdict": {
+    "mean": 0.8187619047619049,
+    "ci_low": 0.7344702380952379,
+    "ci_high": 0.8884488095238096,
+    "n": 50
+   },
+   "difference_without_verdict": {
+    "mean": -0.03090476190476191,
+    "ci_low": -0.0717154761904762,
+    "ci_high": 0.005913095238095226,
+    "n": 50
+   }
+  }
+ },
+ "claims": [
+  {
+   "id": "759",
+   "claim": "Mathematical models predict that using Artemisinin-based combination therapy over nongametocytocidal drugs have a dramatic impact in reducing malaria transmission.",
+   "gold": "CONTRADICT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": false,
+   "gold_retrieved": true,
+   "retrieved": [
+    "1805641",
+    "3929361",
+    "12409683",
+    "13948920",
+    "6503185"
+   ],
+   "gold_docs": [
+    "1805641"
+   ],
+   "faithfulness": 0.6666666666666666,
+   "answer_relevancy": 0.8017403830395742,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "An efficacious antimalarial regimen with no specific gametocytocidal properties but a long prophylactic time was estimated to be more effective at reducing transmission than a short-acting ACT in the highest-transmission setting.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is SUPPORTED by the sources.",
+     "verdict": 0,
+     "reason": "This is a meta-statement about the evaluation of a claim, not a factual statement derivable from the context. The context contains no claim or verdict, so it cannot be inferred."
+    },
+    {
+     "statement": "The sources suggest that artemisinin-based combination therapies have the potential for transmission reductions approaching those achieved by insecticide-treated nets in lower-transmission settings (Source 1).",
+     "verdict": 1,
+     "reason": "The conclusion of the first source states that ACTs have the potential for transmission reductions approaching those achieved by insecticide-treated nets in lower-transmission settings."
+    },
+    {
+     "statement": "The sources suggest that treatment with artemisinin-based combination therapy significantly reduces the infectiousness of individual patients with uncomplicated falciparum malaria compared to previous first-line treatments (Source 3).",
+     "verdict": 1,
+     "reason": "The conclusion of the third source states that treatment with ACT significantly reduces infectiousness of individual patients with uncomplicated falciparum malaria compared to previous first line treatments."
+    },
+    {
+     "statement": "A mathematical model was fitted to trial results.",
+     "verdict": 1,
+     "reason": "The second source states that a mathematical model fitted to the trial results was used to assess the effects of the various components of the interventions."
+    },
+    {
+     "statement": "The mathematical model showed that most of the initial reduction of P. falciparum malaria resulted from mass drug administration with artemisinin-piperaquine (Source 2).",
+     "verdict": 1,
+     "reason": "The second source states that the modelling indicated that most of the initial reduction of P. falciparum malaria resulted from MDA with artemisinin-piperaquine."
+    },
+    {
+     "statement": "Artemisinin-piperaquine is an artemisinin-based combination therapy.",
+     "verdict": 0,
+     "reason": "The context refers to artemisinin-piperaquine as an ACT-type intervention and says MDA with ACT increased the proportion of artemisinin-resistant infections. However, it never explicitly states that artemisinin-piperaquine is an ACT. This is an inference from outside knowledge, not a direct statement in the context."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "What does the evidence say about whether artemisinin-based combination therapies (ACTs) can reduce malaria transmission?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What do the sources say about the effect of artemisinin-based combination therapies (ACTs) on malaria transmission?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 0.8
+  },
+  {
+   "id": "832",
+   "claim": "NFAT4 activation requires IP3R-mediated Ca2+ mobilization.",
+   "gold": "SUPPORT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": false,
+   "gold_retrieved": true,
+   "retrieved": [
+    "30303335",
+    "19205437",
+    "29362104",
+    "12948892",
+    "6936141"
+   ],
+   "gold_docs": [
+    "30303335"
+   ],
+   "faithfulness": 0.6666666666666666,
+   "answer_relevancy": 0.7714149924877987,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Here, we show that two Ca2+-dependent transcription factor isoforms, NFAT1 and NFAT4, require distinct sub-cellular InsP3 and Ca2+ signals for physiologically sustained activation. NFAT1 is stimulated by sub-plasmalemmal Ca2+ microdomains, whereas NFAT4 additionally requires Ca2+ mobilization from the inner nuclear envelope by nuclear InsP3 receptors. Instead, effective sustained physiological activation of NFAT4 is tightly linked to oscillations in nuclear Ca2+. Our results show how gene expression can be controlled by coincident yet geographically distinct Ca2+ signals, generated by a freely diffusible InsP3 message.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that NFAT4 activation requires IP3R-mediated Ca2+ mobilization is contradicted by the sources.",
+     "verdict": 0,
+     "reason": "The context supports this requirement rather than contradicting it. The first source states that NFAT4 additionally requires Ca2+ mobilization from the inner nuclear envelope by nuclear InsP3 receptors. No source contradicts it."
+    },
+    {
+     "statement": "According to Source 1, NFAT4 additionally requires Ca2+ mobilization from the inner nuclear envelope by nuclear InsP3 receptors.",
+     "verdict": 1,
+     "reason": "The first passage says this almost word for word: \"NFAT4 additionally requires Ca2+ mobilization from the inner nuclear envelope by nuclear InsP3 receptors.\""
+    },
+    {
+     "statement": "The requirement described in Source 1 suggests that NFAT4 activation is not solely dependent on IP3R-mediated Ca2+ mobilization.",
+     "verdict": 1,
+     "reason": "The context says NFAT4 \"additionally\" requires nuclear InsP3 receptor-mediated Ca2+ mobilization. It also says NFAT1 is stimulated by sub-plasmalemmal Ca2+ microdomains, and that NFAT4 needs distinct sub-cellular signals. So NFAT4 activation depends on more than IP3R-mediated mobilization alone, which follows directly from the text."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Does NFAT4 activation depend solely on IP3R-mediated Ca2+ mobilization, or does it also require Ca2+ mobilization from the inner nuclear envelope by nuclear InsP3 receptors?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is NFAT4 activation solely dependent on IP3R-mediated Ca2+ mobilization, or does it also require Ca2+ mobilization from the inner nuclear envelope by nuclear InsP3 receptors?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "57",
+   "claim": "APOE4 expression in iPSC-derived neurons increases AlphaBeta production and tau phosphorylation, delaying GABA neuron degeneration.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "4709641",
+    "22185730",
+    "22116439",
+    "11659421",
+    "15347087"
+   ],
+   "gold_docs": [
+    "4709641"
+   ],
+   "faithfulness": 0.6,
+   "answer_relevancy": 0.9151205479135571,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.6666666666666666,
+   "own_unsupported": [
+    "APOE4 expression in iPSC-derived neurons does not necessarily increase amyloid-beta production"
+   ],
+   "reference": "Using human neurons derived from induced pluripotent stem cells that expressed apolipoprotein E4 (ApoE4), a variant of the APOE gene product and the major genetic risk factor for AD, we demonstrated that ApoE4-expressing neurons had higher levels of tau phosphorylation, unrelated to their increased production of amyloid-β (Aβ) peptides, and that they displayed GABAergic neuron degeneration.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is CONTRADICTED by the sources.",
+     "verdict": 0,
+     "reason": "This is a generic meta-statement with no specific content. The context contains no claim to evaluate and no verdict about any claim, so it cannot be inferred from the context."
+    },
+    {
+     "statement": "According to Source 1, APOE4 expression in iPSC-derived neurons increases tau phosphorylation.",
+     "verdict": 1,
+     "reason": "The first passage says that ApoE4-expressing iPSC-derived neurons had higher levels of tau phosphorylation."
+    },
+    {
+     "statement": "According to Source 1, APOE4 expression in iPSC-derived neurons does not necessarily increase AlphaBeta production.",
+     "verdict": 0,
+     "reason": "The passage says tau phosphorylation was unrelated to the increased production of Aβ peptides. It also says ApoE4 increased Aβ production in human neurons but not in mouse neurons. So in human iPSC-derived neurons, ApoE4 increased Aβ production. The statement that it does not necessarily increase Aβ production is not supported."
+    },
+    {
+     "statement": "The claim that APOE4 expression delays GABA neuron degeneration is contradicted by Source 1.",
+     "verdict": 1,
+     "reason": "Source 1 says ApoE4-expressing neurons displayed GABAergic neuron degeneration. It does not say degeneration was delayed, so a claim of delay is contradicted by it."
+    },
+    {
+     "statement": "Source 1 states that ApoE4-expressing neurons displayed GABAergic neuron degeneration.",
+     "verdict": 1,
+     "reason": "The first passage says directly that ApoE4-expressing neurons displayed GABAergic neuron degeneration."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that APOE4 expression in iPSC-derived neurons increases AlphaBeta production and delays GABA neuron degeneration supported or contradicted by the source?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that APOE4 expression in iPSC-derived neurons increases AlphaBeta production and delays GABA neuron degeneration supported or contradicted by the source?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 0.6666666666666666
+  },
+  {
+   "id": "516",
+   "claim": "High levels of CRP reduces the risk of exacerbations in chronic obstructive pulmonary disease (COPD).",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "29564505",
+    "20109325",
+    "18988265",
+    "21287352",
+    "26107000"
+   ],
+   "gold_docs": [
+    "29564505"
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.7221657999620217,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "In the first year of follow-up, multivariable-adjusted odds ratios for having frequent exacerbations were 1.2 (95% CI, 0.7-2.2; 17 events/1000 person-years) for individuals with 1 high biomarker, 1.7 (95% CI, 0.9-3.2; 32 events/1000 person-years) for individuals with 2 high biomarkers, and 3.7 (95% CI, 1.9-7.4; 81 events/1000 person-years) for individuals with 3 high biomarkers compared with individuals who had no elevated biomarkers (9 events/1000 person-years; trend: P = 2 × 10(-5)). CONCLUSIONS AND RELEVANCE Simultaneously elevated levels of CRP and fibrinogen and leukocyte count in individuals with COPD were associated with increased risk of having exacerbations, even in those with milder COPD and in those without previous exacerbations.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that high levels of CRP reduce the risk of exacerbations in COPD is contradicted by the sources.",
+     "verdict": 1,
+     "reason": "The first source concludes that elevated CRP, together with fibrinogen and leukocyte count, was associated with an increased risk of exacerbations, not a reduced risk. This contradicts the claim that high CRP reduces risk."
+    },
+    {
+     "statement": "Source 1 reports that high levels of CRP were associated with an increased risk of exacerbations in COPD patients.",
+     "verdict": 1,
+     "reason": "The study found that simultaneously elevated CRP, fibrinogen and leukocyte count were associated with increased exacerbation risk. It did not report CRP alone. The context gives the combined association with increased risk and does not separate out an effect for CRP by itself. The statement is a loose but reasonable reading of the results."
+    },
+    {
+     "statement": "The study in Source 1 found that individuals with 3 high biomarkers, including CRP, had a hazard ratio of 2.5 for having frequent exacerbations.",
+     "verdict": 1,
+     "reason": "The context reports a hazard ratio of 2.5 (95% CI, 1.8-3.4) for individuals with 3 high biomarkers, using maximum follow-up time. The three biomarkers are CRP, fibrinogen and leukocyte count, so CRP is included."
+    },
+    {
+     "statement": "The hazard ratio of 2.5 for individuals with 3 high biomarkers was relative to individuals with no elevated biomarkers.",
+     "verdict": 1,
+     "reason": "The context says the comparison group was individuals who had no elevated biomarkers. The hazard ratios were reported as corresponding to those odds ratios, which were calculated against that group."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "What is the relationship between high CRP levels and the risk of exacerbations in COPD patients, and what hazard ratio was found for individuals with 3 high biomarkers?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What is the association between high CRP levels and the risk of exacerbations in COPD patients, and what hazard ratio was found for individuals with 3 high biomarkers?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "993",
+   "claim": "Pyridostatin destabilizes the G - quadruplex in the telomeric region.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "26118532",
+    "25842866",
+    "16472469",
+    "26607366",
+    "2758012"
+   ],
+   "gold_docs": [
+    "16472469"
+   ],
+   "faithfulness": 0.75,
+   "answer_relevancy": 0.8300884317782913,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Treatment with the G4-stabilizing compound pyridostatin (PDS) increases telomere fragility in BRCA2-deficient cells, suggesting that G4 formation drives telomere instability.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that pyridostatin destabilizes the G-quadruplex in the telomeric region is contradicted by the sources.",
+     "verdict": 1,
+     "reason": "The context describes pyridostatin (PDS) as a G4-stabilizing compound that increases telomere fragility, suggesting G4 formation drives instability. Nothing in the context supports the claim that PDS destabilizes G-quadruplexes, so a claim of destabilization is contradicted by the sources."
+    },
+    {
+     "statement": "According to Source 3, pyridostatin increases telomere fragility in BRCA2-deficient cells.",
+     "verdict": 1,
+     "reason": "The BRCA1/BRCA2 passage (the third source) states that treatment with the G4-stabilizing compound pyridostatin (PDS) increases telomere fragility in BRCA2-deficient cells."
+    },
+    {
+     "statement": "The increase in telomere fragility in BRCA2-deficient cells suggests that pyridostatin stabilizes the G-quadruplex structure.",
+     "verdict": 0,
+     "reason": "The context describes PDS as a G4-stabilizing compound and says the increased fragility suggests G4 formation drives telomere instability. However, the fragility is not presented as evidence that PDS stabilizes G4. Stabilization is given as a premise, and the fragility is explained by G4 formation. The inference in the statement is therefore reversed relative to the text."
+    },
+    {
+     "statement": "The finding that pyridostatin stabilizes the G-quadruplex structure contradicts the claim that pyridostatin destabilizes the G-quadruplex.",
+     "verdict": 1,
+     "reason": "The context identifies pyridostatin as a G4-stabilizing compound. This directly conflicts with any claim that it destabilizes G-quadruplexes, so the statement follows from the context."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Does the claim that pyridostatin destabilizes the G-quadruplex hold up against the evidence, given that pyridostatin increases telomere fragility in BRCA2-deficient cells?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Does pyridostatin destabilize the G-quadruplex structure, and what do the sources say about its effect on telomere fragility in BRCA2-deficient cells?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 0.5
+  },
+  {
+   "id": "957",
+   "claim": "Podocytes are motile and migrate in the presence of injury.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "13492264",
+    "123859",
+    "9412420",
+    "6308416",
+    "16355392"
+   ],
+   "gold_docs": [
+    "123859"
+   ],
+   "faithfulness": 0.8571428571428571,
+   "answer_relevancy": 0.8527217476788942,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.5,
+   "own_unsupported": [
+    "Single cell transplantation of bone marrow-derived MSCs yielded progeny that both preserve progenitor function and differentiate into osteoblasts, producing new bone, indicating that these cells can migrate to sites of injury"
+   ],
+   "reference": "In podocin-GFP mice, podocytes formed sporadic multicellular clusters after unilateral ureteral ligation and migrated into the parietal Bowman's capsule.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "Podocytes are motile and migrate in response to injury, according to Source 2 and Source 3.",
+     "verdict": 0,
+     "reason": "The podocin-GFP passage (second abstract) reports podocytes migrating into Bowman's capsule after unilateral ureteral ligation. However, the context does not label abstracts as Source 2 or Source 3. The third abstract is about bone marrow MSCs and osteoblasts, not podocyte migration. So the Source 3 attribution is not supported."
+    },
+    {
+     "statement": "In podocin-GFP mice, podocytes formed sporadic multicellular clusters after unilateral ureteral ligation.",
+     "verdict": 1,
+     "reason": "The context says: In podocin-GFP mice, podocytes formed sporadic multicellular clusters after unilateral ureteral ligation and migrated into the parietal Bowman's capsule."
+    },
+    {
+     "statement": "In podocin-GFP mice, podocytes migrated into the parietal Bowman\"s capsule after unilateral ureteral ligation, according to Source 2.",
+     "verdict": 1,
+     "reason": "The context states that podocytes migrated into the parietal Bowman's capsule after unilateral ureteral ligation in podocin-GFP mice. The abstracts are not labelled as sources, but the second abstract matches Source 2 by position and the claim itself is directly supported."
+    },
+    {
+     "statement": "Single cell transplantation of bone marrow-derived MSCs yielded progeny that preserve progenitor function.",
+     "verdict": 1,
+     "reason": "The context states that single cell transplantation yielded progeny that both preserve progenitor function and differentiate into osteoblasts."
+    },
+    {
+     "statement": "Single cell transplantation of bone marrow-derived MSCs yielded progeny that differentiate into osteoblasts.",
+     "verdict": 1,
+     "reason": "The context states that single cell transplantation yielded progeny that both preserve progenitor function and differentiate into osteoblasts."
+    },
+    {
+     "statement": "The osteoblasts derived from bone marrow-derived MSCs produced new bone.",
+     "verdict": 1,
+     "reason": "The context states that the progeny differentiate into osteoblasts, producing new bone."
+    },
+    {
+     "statement": "Bone marrow-derived MSCs can migrate to sites of injury, according to Source 3.",
+     "verdict": 1,
+     "reason": "The context states that the Mx1(+) bone-marrow-derived stromal cells with MSC features respond to tissue stress and migrate to sites of injury. The third abstract is the MSC one, so the Source 3 attribution matches by position."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is there evidence that podocytes are motile and migrate in response to injury?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What evidence do the sources provide that podocytes are motile and migrate in response to injury?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 0.8571428571428571
+  },
+  {
+   "id": "805",
+   "claim": "Monoclonal antibody targeting of N-cadherin inhibits metastasis.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "22180793",
+    "3727986",
+    "17188921",
+    "9600826",
+    "3118719"
+   ],
+   "gold_docs": [
+    "22180793"
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.7776368348261662,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "In vivo, these antibodies slowed the growth of multiple established CRPC xenografts, blocked local invasion and metastasis and, at higher doses, led to complete regression. Therapeutic targeting of this factor with monoclonal antibodies may have considerable clinical benefit.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "Source 2 states that impairment of E-cadherin/N-cadherin adhesion abrogates the ability of cancer cells to invade.",
+     "verdict": 1,
+     "reason": "The second passage says that impairment of E-cadherin/N-cadherin adhesion abrogates the ability of CAFs to guide collective cell migration and blocks cancer cell invasion. This supports the statement."
+    },
+    {
+     "statement": "Monoclonal antibodies against N-cadherin reduce proliferation of prostate cancer cells in vitro, according to Source 1.",
+     "verdict": 1,
+     "reason": "Source 1 says monoclonal antibodies against the ectodomain of N-cadherin reduced proliferation, adhesion and invasion of prostate cancer cells in vitro."
+    },
+    {
+     "statement": "Monoclonal antibodies against N-cadherin reduce adhesion of prostate cancer cells in vitro, according to Source 1.",
+     "verdict": 1,
+     "reason": "Source 1 explicitly lists adhesion among the properties reduced by the antibodies in vitro."
+    },
+    {
+     "statement": "Monoclonal antibodies against N-cadherin reduce invasion of prostate cancer cells in vitro, according to Source 1.",
+     "verdict": 1,
+     "reason": "Source 1 explicitly lists invasion among the properties reduced by the antibodies in vitro."
+    },
+    {
+     "statement": "The findings from Source 1 and Source 2 suggest that targeting N-cadherin can inhibit metastasis.",
+     "verdict": 1,
+     "reason": "Source 1 reports that N-cadherin antibodies blocked local invasion and metastasis in vivo. Source 2 reports that impairing the E-cadherin/N-cadherin adhesion blocks cancer cell invasion. Together they suggest that targeting N-cadherin can inhibit metastasis."
+    },
+    {
+     "statement": "The claim that monoclonal antibody targeting of N-cadherin inhibits metastasis is SUPPORTED by the sources.",
+     "verdict": 1,
+     "reason": "Source 1 states that the N-cadherin antibodies blocked local invasion and metastasis in CRPC xenografts. The title also says that the targeting inhibits prostate cancer metastasis. The claim is supported."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Does targeting N-cadherin inhibit metastasis, and what evidence supports this?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Does targeting N-cadherin inhibit cancer metastasis, and what evidence supports this?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "578",
+   "claim": "In mouse models, the loss of CSF1R facilitates MOZ-TIF2-induced leuekmogenesis.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "8764879",
+    "33796570",
+    "3559136",
+    "22358449",
+    "14174055"
+   ],
+   "gold_docs": [
+    "8764879"
+   ],
+   "faithfulness": 0.4,
+   "answer_relevancy": 0.6570184993079621,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.6666666666666666,
+   "own_unsupported": [
+    "Source 3 is the basis for contradicting the claim about MOZ-TIF2-induced leukemogenesis in mouse models"
+   ],
+   "reference": "Cells expressing high amounts of CSF1R (CSF1Rhigh cells), but not those expressing low amounts of CSF1R (CSF1Rlow cells), showed potent leukemia-initiating activity. Moreover, induction of AML was suppressed in CSF1R-deficient mice and CSF1R inhibitors slowed the progression of MOZ-TIF2–induced leukemia. Thus, in this subtype of AML, leukemia stem cells are contained within the CSF1Rhigh cell population, and we suggest that targeting of PU.1-mediated upregulation of CSF1R expression might be a useful therapeutic approach.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that the loss of CSF1R facilitates MOZ-TIF2-induced leukemogenesis in mouse models is contradicted by Source 3.",
+     "verdict": 0,
+     "reason": "Source 3 (the CAF/PMN-MDSC paper) says nothing about MOZ-TIF2 or leukemogenesis. The claim is contradicted by the first passage, which says AML induction was suppressed in CSF1R-deficient mice. Source 3 does not contradict it."
+    },
+    {
+     "statement": "Source 3 states that CSF1R inhibitors have limited anti-tumor effects.",
+     "verdict": 1,
+     "reason": "Source 3 says that using CSF1R inhibitors to target TAM \"has had very limited anti-tumor effects.\""
+    },
+    {
+     "statement": "Source 3 states that carcinoma-associated fibroblasts (CAF) neutralize the effect of CSF1R blockade.",
+     "verdict": 1,
+     "reason": "The title of Source 3 is \"Cancer-Associated Fibroblasts Neutralize the Anti-tumor Effect of CSF1 Receptor Blockade by Inducing PMN-MDSC Infiltration of Tumors.\" The text says CSF1R inhibitors trigger a large increase in granulocyte recruitment to tumors."
+    },
+    {
+     "statement": "The information in Source 3 suggests that CSF1R may facilitate or contribute to leukemia development in mouse models.",
+     "verdict": 0,
+     "reason": "Source 3 is about solid tumors, CAFs and granulocyte recruitment. It does not mention leukemia or mouse leukemia models. The link between CSF1R and leukemia comes from the first passage, not Source 3."
+    },
+    {
+     "statement": "The information in Source 3 suggests that CSF1R may not hinder leukemia development in mouse models.",
+     "verdict": 0,
+     "reason": "Source 3 does not discuss leukemia. Nothing in it supports an inference about whether CSF1R hinders leukemia development."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that CSF1R hinders leukemia development in mouse models supported by the sources, and what does Source 3 say about CSF1R inhibitors?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that CSF1R hinders leukemia development in mouse models supported by the sources, and why?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 0.5
+  },
+  {
+   "id": "922",
+   "claim": "Patients in stable partnerships have a faster progression from HIV to AIDS.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "17077004",
+    "11230569",
+    "46353045",
+    "22227889",
+    "31562330"
+   ],
+   "gold_docs": [
+    "17077004"
+   ],
+   "faithfulness": 0.6666666666666666,
+   "answer_relevancy": 0.6459312688077797,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "In an analysis stratified by previous antiretroviral therapy and clinical stage when starting HAART (US Centers for Disease Control and Prevention group A, B, or C), the adjusted hazard ratio for progression to AIDS or death was 0.79 (95% confidence interval 0.63 to 0.98) for participants with a stable partnership compared with those without. CONCLUSIONS A stable partnership is associated with a slower rate of progression to AIDS or death in HIV infected patients receiving HAART.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is contradicted by the sources.",
+     "verdict": 0,
+     "reason": "This statement refers to an unspecified claim, and the context does not mention any claim or evaluation of contradiction. It cannot be inferred from the context."
+    },
+    {
+     "statement": "Source 1 states that a stable partnership is associated with a slower rate of progression to AIDS or death in HIV-infected patients receiving HAART.",
+     "verdict": 1,
+     "reason": "The first passage (Swiss HIV cohort study) concludes: \"A stable partnership is associated with a slower rate of progression to AIDS or death in HIV infected patients receiving HAART.\""
+    },
+    {
+     "statement": "Source 1 does not state that a stable partnership is associated with a faster progression to AIDS.",
+     "verdict": 1,
+     "reason": "The first passage reports an adjusted hazard ratio of 0.79 for progression to AIDS or death with a stable partnership, and concludes that it is associated with slower progression. It never says a stable partnership is associated with faster progression."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "How is a stable partnership associated with the rate of progression to AIDS or death in HIV-infected patients receiving HAART?",
+     "noncommittal": 0
+    },
+    {
+     "question": "How is a stable partnership associated with the rate of progression to AIDS or death in HIV-infected patients receiving HAART?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "723",
+   "claim": "Ly49Q directs the organization of neutrophil migration to inflammation sites by regulating membrane raft functions.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "5531479",
+    "20608982",
+    "1871230",
+    "1800734",
+    "9878167"
+   ],
+   "gold_docs": [
+    "5531479"
+   ],
+   "faithfulness": 0.75,
+   "answer_relevancy": 0.8400498326497468,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Here, we show that an inhibitory MHC I receptor, Ly49Q, was crucial for the swift polarization of and tissue infiltration by neutrophils. Ly49Q-dependent polarization and migration were affected by Ly49Q regulation of membrane raft functions.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is supported by Source 1.",
+     "verdict": 0,
+     "reason": "This statement refers to an unspecified claim, and the context does not define a claim or label any text as Source 1, so it cannot be inferred from the context."
+    },
+    {
+     "statement": "Source 1 states that Ly49Q regulates raft trafficking.",
+     "verdict": 1,
+     "reason": "The first passage's title says that the Ly49Q receptor plays a crucial role in neutrophil polarization and migration by regulating raft trafficking. The abstract also says that Ly49Q regulates membrane raft functions."
+    },
+    {
+     "statement": "Source 1 proposes that Ly49Q is pivotal in switching neutrophils to their polarized morphology and rapid migration upon inflammation.",
+     "verdict": 1,
+     "reason": "The first passage says: \"We propose that Ly49Q is pivotal in switching neutrophils to their polarized morphology and rapid migration upon inflammation.\""
+    },
+    {
+     "statement": "Source 1 proposes that Ly49Q achieves this switching through its spatiotemporal regulation of membrane rafts and raft-associated signaling molecules.",
+     "verdict": 1,
+     "reason": "The first passage's proposal ends with: \"through its spatiotemporal regulation of membrane rafts and raft-associated signaling molecules.\""
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "What does Source 1 say about the role of Ly49Q in neutrophils, and is the claim supported?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What does Ly49Q do in neutrophils, and does the source support the claim about its role in raft trafficking and neutrophil polarization?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "1137",
+   "claim": "TNFAIP3 is a tumor suppressor in glioblastoma.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "33370",
+    "470625",
+    "5123516",
+    "18600579",
+    "9486930"
+   ],
+   "gold_docs": [
+    "33370"
+   ],
+   "faithfulness": 0.8333333333333334,
+   "answer_relevancy": 0.6194019216701258,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "The decreased survival of GSCs upon A20 knockdown contributed to the reduced ability of these cells to self-renew in primary and secondary neurosphere formation assays. Together these data indicate that A20 contributes to glioma maintenance through effects on the glioma stem cell subpopulation.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is contradicted by the sources.",
+     "verdict": 0,
+     "reason": "This is a meta-statement about an unspecified claim. The context does not contain any claim or any information about whether a claim is contradicted, so it cannot be inferred from the context."
+    },
+    {
+     "statement": "According to Source 1, A20 is also known as TNFAIP3.",
+     "verdict": 1,
+     "reason": "The first passage states \"A20 (TNFAIP3)\", which identifies TNFAIP3 as another name for A20."
+    },
+    {
+     "statement": "According to Source 1, A20 (TNFAIP3) is overexpressed in glioblastoma stem cells.",
+     "verdict": 1,
+     "reason": "The first passage states that A20 (TNFAIP3) is overexpressed in GSCs relative to non-stem glioblastoma cells at both the mRNA and protein levels."
+    },
+    {
+     "statement": "Glioblastoma stem cells are thought to contribute to the maintenance of glioblastomas.",
+     "verdict": 1,
+     "reason": "The context says glioblastomas display a cellular hierarchy maintained by self-renewing GSCs. It also says A20 contributes to glioma maintenance through effects on the glioma stem cell subpopulation."
+    },
+    {
+     "statement": "The study suggests that A20 may function as a tumor enhancer in glioma through promotion of glioblastoma stem cell survival.",
+     "verdict": 1,
+     "reason": "The context states: \"our data suggest A20 may function as a tumor enhancer in glioma through promotion of GSC survival.\""
+    },
+    {
+     "statement": "The study suggests that A20 may not function as a traditional tumor suppressor in glioma.",
+     "verdict": 1,
+     "reason": "The context notes that A20 can act as a tumor suppressor in lymphoma, where it has inactivating mutations. It says similar point mutations have not been found in glioma, and that A20 may act as a tumor enhancer in glioma. This implies A20 does not act as a traditional tumor suppressor in glioma."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "What is the role of A20 (TNFAIP3) in glioblastoma stem cells, and does it act as a tumor suppressor or a tumor enhancer in glioma?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What role does A20 (TNFAIP3) play in glioblastoma stem cells and glioma, and does it function as a tumor suppressor or a tumor enhancer?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "385",
+   "claim": "Epigenetic modulating agents (EMAs) modulate antitumor immune response in a cancer model system.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "1032372",
+    "9767444",
+    "9955779",
+    "1196631",
+    "5991309"
+   ],
+   "gold_docs": [
+    "9955779",
+    "9767444"
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.7593626743271448,
+   "context_recall": 1.0,
+   "context_precision": 0.4,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Use of this combination treatment schema in mouse models of NSCLC reverses tumor immune evasion and modulates T cell exhaustion state towards memory and effector T cell phenotypes.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that epigenetic modulating agents (EMAs) modulate antitumor immune response in a cancer model system is SUPPORTED by the sources.",
+     "verdict": 1,
+     "reason": "The sources describe mouse models of ovarian cancer and NSCLC where epigenetic agents (DNMTi/HDACi) modulate the immune response and have antitumor effects, so the claim is supported."
+    },
+    {
+     "statement": "The sources provide evidence that epigenetic modulating agents (EMAs) can modulate antitumor immune responses.",
+     "verdict": 1,
+     "reason": "The first source states that epigenetic modulation can reverse immunosuppression and improve antigen presentation and effector T-cell function. The ovarian and lung cancer sources show immune modulation by DNMTi/HDACi."
+    },
+    {
+     "statement": "Source 2 states that clinically relevant doses of DNA methyltransferase inhibitors (DNMTi) and histone deacetylase inhibitors (HDACi) reduce the immune suppressive microenvironment through type I IFN signaling.",
+     "verdict": 1,
+     "reason": "The ovarian cancer passage says that in a mouse model of EOC, clinically relevant doses of DNMTi and HDACi reduce the immune suppressive microenvironment through type I IFN signaling."
+    },
+    {
+     "statement": "Source 2 states that the reduction of the immune suppressive microenvironment through type I IFN signaling improves response to immune checkpoint therapy.",
+     "verdict": 1,
+     "reason": "The passage says the DNMTi and HDACi reduce the immune suppressive microenvironment through type I IFN signaling and improve response to immune checkpoint therapy."
+    },
+    {
+     "statement": "Source 3 describes a combination treatment schema using DNMTis and HDACis.",
+     "verdict": 1,
+     "reason": "The lung cancer passage describes a new low-dose sequential regimen that adds an HDACi to a DNMTi for NSCLC."
+    },
+    {
+     "statement": "Source 3 states that the combination treatment schema using DNMTis and HDACis reverses tumor immune evasion.",
+     "verdict": 1,
+     "reason": "The passage states that using this combination treatment schema in mouse models of NSCLC reverses tumor immune evasion."
+    },
+    {
+     "statement": "Source 3 states that the combination treatment schema using DNMTis and HDACis modulates T cell exhaustion state towards memory and effector T cell phenotypes.",
+     "verdict": 1,
+     "reason": "The passage states that the treatment modulates T cell exhaustion state towards memory and effector T cell phenotypes."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Do epigenetic modulating agents modulate antitumor immune responses, and what evidence supports this?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Do epigenetic modulating agents (EMAs) modulate antitumor immune responses, and what evidence supports this?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "985",
+   "claim": "Pseudogene PTENP1 regulates the expression of PTEN by functioning as an miRNA decoy.",
+   "gold": "SUPPORT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": false,
+   "gold_retrieved": true,
+   "retrieved": [
+    "6828370",
+    "16364639",
+    "13290521",
+    "16346504",
+    "34071621"
+   ],
+   "gold_docs": [
+    "6828370"
+   ],
+   "faithfulness": 0.4,
+   "answer_relevancy": 0.9056833063276726,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.5,
+   "own_unsupported": [
+    "PTENP1 does not regulate PTEN expression as an miRNA decoy",
+    "PTENP1 has a more complex regulatory function than simply acting as an miRNA decoy"
+   ],
+   "reference": "We find that PTENP1 is biologically active as it can regulate cellular levels of PTEN and exert a growth-suppressive role.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that PTENP1 regulates the expression of PTEN by functioning as an miRNA decoy is contradicted by Source 1.",
+     "verdict": 0,
+     "reason": "The first abstract says PTENP1 and PTEN mRNAs compete for microRNA binding and that PTENP1 regulates cellular PTEN levels. That supports the miRNA decoy (competing endogenous RNA) mechanism. It does not contradict it."
+    },
+    {
+     "statement": "Source 1 states that PTENP1 exerts a growth-suppressive role.",
+     "verdict": 1,
+     "reason": "The first abstract says \"We find that PTENP1 is biologically active as it can regulate cellular levels of PTEN and exert a growth-suppressive role.\""
+    },
+    {
+     "statement": "Source 1 states that PTENP1 regulates cellular levels of PTEN.",
+     "verdict": 1,
+     "reason": "The first abstract says PTENP1 \"can regulate cellular levels of PTEN\"."
+    },
+    {
+     "statement": "The statements in Source 1 suggest that PTENP1 does not simply regulate PTEN expression as an miRNA decoy.",
+     "verdict": 0,
+     "reason": "The context presents PTENP1 as regulating PTEN through competition for microRNA binding, which is the miRNA decoy mechanism. Nothing in it suggests that PTENP1 does more than act as a decoy."
+    },
+    {
+     "statement": "The statements in Source 1 suggest that PTENP1 has a more complex regulatory function.",
+     "verdict": 0,
+     "reason": "The context describes PTENP1 as a regulator of PTEN levels that works by competing for microRNA binding. It gives no indication of a more complex regulatory function beyond that."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that PTENP1 simply regulates PTEN expression as an miRNA decoy supported by the sources?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that PTENP1 regulates PTEN expression solely as an miRNA decoy supported by the sources?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 0.5
+  },
+  {
+   "id": "217",
+   "claim": "CX3CR1 on the Th2 cells promotes T cell survival",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "21366394",
+    "21363424",
+    "34905328",
+    "20388894",
+    "6123924"
+   ],
+   "gold_docs": [
+    "21366394"
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.5575740765517607,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "We found that CX3CR1 signaling promoted T(H)2 survival in the inflamed lungs, and injection of B cell leukemia/lymphoma-2 protein (BCl-2)-transduced CX3CR1-deficient T(H)2 cells into CX3CR1-deficient mice restored asthma.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "CX3CR1 signaling promotes T(H)2 survival in the inflamed lungs, according to Source 1.",
+     "verdict": 1,
+     "reason": "The context states: \"We found that CX3CR1 signaling promoted T(H)2 survival in the inflamed lungs.\" This is in the first passage, which corresponds to Source 1."
+    },
+    {
+     "statement": "CX3CR1 on Th2 cells plays a role in promoting the survival of Th2 cells during inflammation.",
+     "verdict": 1,
+     "reason": "The context says CX3CR1 signaling promoted TH2 survival in inflamed lungs. It also says that injecting BCl-2-transduced CX3CR1-deficient TH2 cells restored asthma. Together these support CX3CR1 on Th2 cells promoting their survival during inflammation."
+    },
+    {
+     "statement": "The claim that CX3CR1 on the Th2 cells promotes T cell survival is supported by Source 1.",
+     "verdict": 1,
+     "reason": "The first passage directly says CX3CR1 signaling promoted TH2 survival in inflamed lungs. It also shows that BCl-2-transduced CX3CR1-deficient TH2 cells restored asthma. This supports the claim."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "What role does CX3CR1 signaling play in Th2 cells during lung inflammation?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What role does CX3CR1 signaling play in Th2 cells during lung inflammation?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "536",
+   "claim": "Hypocretin neurones induce panicprone state in rats.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "16056514",
+    "2158500",
+    "24186125",
+    "6123521",
+    "12130690"
+   ],
+   "gold_docs": [
+    "16056514"
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.6543484979042968,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Here we show that activation of ORX-synthesizing neurons is necessary for developing a panic-prone state in the rat panic model, and either silencing of the hypothalamic gene encoding ORX (Hcrt) with RNAi or systemic ORX-1 receptor antagonists blocks the panic responses.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that hypocretin neurones induce a panic-prone state in rats is supported by the sources.",
+     "verdict": 1,
+     "reason": "The context states that activation of ORX (hypocretin)-synthesizing neurons is necessary for developing a panic-prone state in the rat panic model, and that blocking ORX signaling blocks panic responses. This supports the claim, although it is phrased as necessity rather than direct induction."
+    },
+    {
+     "statement": "Source 1 states that activation of ORX-synthesizing neurons is necessary for developing a panic-prone state in the rat panic model.",
+     "verdict": 1,
+     "reason": "The first passage says: \"activation of ORX-synthesizing neurons is necessary for developing a panic-prone state in the rat panic model\"."
+    },
+    {
+     "statement": "Silencing of the hypothalamic gene encoding ORX (Hcrt) with RNAi blocks the panic responses.",
+     "verdict": 1,
+     "reason": "The context states that silencing of the hypothalamic gene encoding ORX (Hcrt) with RNAi blocks the panic responses."
+    },
+    {
+     "statement": "Systemic ORX-1 receptor antagonists block the panic responses.",
+     "verdict": 1,
+     "reason": "The context states that systemic ORX-1 receptor antagonists block the panic responses."
+    },
+    {
+     "statement": "The blocking of panic responses by RNAi silencing of the ORX gene and by ORX-1 receptor antagonists suggests that hypocretin neurones play a crucial role in inducing the panic-prone state in rats.",
+     "verdict": 1,
+     "reason": "The context says ORX neurons have a crucial role in arousal, vigilance and autonomic mobilization, that their activation is necessary for the panic-prone state, and that ORX silencing or antagonism blocks panic responses. This supports the inference that the ORX system is critically involved in the panic-prone state."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "What role do ORX-synthesizing (hypocretin) neurons play in developing a panic-prone state in the rat panic model?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What role do hypocretin/orexin (ORX) neurons play in developing a panic-prone state in the rat panic model?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "1319",
+   "claim": "Transplanted human glial cells can differentiate within the host animal.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "14192687",
+    "16284655",
+    "12742164",
+    "46193388",
+    "4388470"
+   ],
+   "gold_docs": [
+    "16284655"
+   ],
+   "faithfulness": 0.6666666666666666,
+   "answer_relevancy": 0.7202723400892799,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.8,
+   "own_unsupported": [
+    "The retention of size and pleomorphism indicates that the transplanted human glial cells differentiated within the host animal"
+   ],
+   "reference": "Upon maturation, the recipient brains exhibited large numbers and high proportions of both human glial progenitors and astrocytes.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that transplanted human glial cells can differentiate within the host animal is supported by Source 2.",
+     "verdict": 0,
+     "reason": "The context never mentions Source 2 or any numbered sources. The passage on human glial progenitor cells says they were engrafted and produced human astrocytes, but it does not use the word differentiate, and it does not mention any source numbering. The statement cannot be directly inferred."
+    },
+    {
+     "statement": "Source 2 states that human glial progenitor cells were engrafted into neonatal immunodeficient mice.",
+     "verdict": 1,
+     "reason": "The context says \"we engrafted human glial progenitor cells (GPCs) into neonatal immunodeficient mice.\" The context has no label \"Source 2\". The second passage is the one about human glial progenitor cells, so the statement is a reasonable reading of it."
+    },
+    {
+     "statement": "Source 2 states that, upon maturation, the recipient brains exhibited large numbers and high proportions of both human glial progenitors and astrocytes.",
+     "verdict": 1,
+     "reason": "The context says \"Upon maturation, the recipient brains exhibited large numbers and high proportions of both human glial progenitors and astrocytes.\" It appears in the second passage, which matches the Source 2 reference."
+    },
+    {
+     "statement": "The human glia were found to be gap-junction-coupled to host astroglia.",
+     "verdict": 1,
+     "reason": "The context says \"The engrafted human glia were gap-junction-coupled to host astroglia.\""
+    },
+    {
+     "statement": "The human glia retained their size and pleomorphism.",
+     "verdict": 1,
+     "reason": "The context says the engrafted human glia \"retained the size and pleomorphism of hominid astroglia.\""
+    },
+    {
+     "statement": "The findings indicate that the human glial cells could differentiate within the host animal.",
+     "verdict": 0,
+     "reason": "The context says the findings indicate that human glia enhance activity-dependent plasticity and learning in mice. It does not say the findings show differentiation. It only says that human glial progenitors and astrocytes were present in the recipient brains. That presence suggests differentiation, but the context does not state it as a finding."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that human glial progenitor cells engrafted into neonatal immunodeficient mice can differentiate within the host animal supported by the sources?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that human glial progenitor cells engrafted into neonatal immunodeficient mice can mature and differentiate within the host brain supported by the sources?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 0.8
+  },
+  {
+   "id": "146",
+   "claim": "Autologous transplantation of mesenchymal stem cells has lower rates of rejection than induction therapy with anti-interleukin-2 receptor antibodies.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "10582939",
+    "40164383",
+    "24101431",
+    "24825841",
+    "4416964"
+   ],
+   "gold_docs": [
+    "10582939"
+   ],
+   "faithfulness": 0.8,
+   "answer_relevancy": 0.6655017320993467,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "After 6 months, 4 of 53 patients (7.5%) in the autologous MSC plus standard-dose CNI group (95% CI, 0.4%-14.7%; P = .04) and 4 of 52 patients (7.7%) in the low-dose group (95% CI, 0.5%-14.9%; P = .046) compared with 11 of 51 controls (21.6%; 95% CI, 10.5%-32.6%) had biopsy-confirmed acute rejection. Also, during the 1-year follow-up, combined analysis of MSC-treated groups revealed significantly decreased risk of opportunistic infections than the control group (hazard ratio, 0.42; 95% CI, 0.20-0.85, P=.02)   CONCLUSION Among patients undergoing renal transplant, the use of autologous MSCs compared with anti-IL-2 receptor antibody induction therapy resulted in lower incidence of acute rejection, decreased risk of opportunistic infection, and better estimated renal function at 1 year.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is SUPPORTED by Source 1.",
+     "verdict": 0,
+     "reason": "The context contains no claim to evaluate. It is only the text of the sources, so a verdict that a claim is supported cannot be inferred from it."
+    },
+    {
+     "statement": "Source 1 reports that patients who received autologous MSCs had a lower incidence of acute rejection than patients who received anti-interleukin-2 receptor antibody induction therapy plus standard-dose CNIs.",
+     "verdict": 1,
+     "reason": "The conclusion of the first paper says autologous MSCs, compared with anti-IL-2 receptor antibody induction therapy, resulted in a lower incidence of acute rejection. The control group received anti-IL-2 receptor antibody plus standard-dose CNIs."
+    },
+    {
+     "statement": "The incidence of acute rejection was 7.5% in patients who received autologous MSCs.",
+     "verdict": 1,
+     "reason": "The context reports 7.5% (4 of 53) for the autologous MSC plus standard-dose CNI group. The low-dose CNI MSC group had 7.7%, so the statement is accurate for the standard-dose MSC group."
+    },
+    {
+     "statement": "The incidence of acute rejection was 21.6% in patients who received anti-interleukin-2 receptor antibody induction therapy plus standard-dose CNIs.",
+     "verdict": 1,
+     "reason": "The context reports that 11 of 51 controls (21.6%), who received anti-IL-2 receptor antibody plus standard-dose CNIs, had biopsy-confirmed acute rejection."
+    },
+    {
+     "statement": "The differences in acute rejection incidence had P values of .04 and .046.",
+     "verdict": 1,
+     "reason": "The context gives P = .04 for the MSC plus standard-dose CNI group and P = .046 for the low-dose group, each compared with controls."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that patients who received autologous MSCs had a lower incidence of acute rejection than those who received anti-interleukin-2 receptor antibody induction therapy plus standard-dose CNIs supported by the source?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What did Source 1 report about the incidence of acute rejection in patients who received autologous MSCs compared with those who received anti-interleukin-2 receptor antibody induction therapy plus standard-dose CNIs?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "1202",
+   "claim": "The center of the granuloma in an immune cell induces a pro-inflammatory immune response.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "34615397",
+    "3475317",
+    "21258863",
+    "24612804",
+    "19130782"
+   ],
+   "gold_docs": [
+    "3475317"
+   ],
+   "faithfulness": 0.8,
+   "answer_relevancy": 0.7853302042193204,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "We found that the centers of granulomas have a pro-inflammatory environment that is characterized by the presence of antimicrobial peptides, reactive oxygen species and pro-inflammatory eicosanoids.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is supported by Source 2.",
+     "verdict": 0,
+     "reason": "Source 2 (the paper on spatially organized inflammatory signaling in human TB granulomas) contains the content the other statements describe. However, the statement refers to an unspecified claim, and the context does not number its sources. It cannot be directly inferred from the context."
+    },
+    {
+     "statement": "Source 2 states that the centers of granulomas have a pro-inflammatory environment.",
+     "verdict": 1,
+     "reason": "The second passage, \"Inflammatory signaling in human Tuberculosis granulomas is spatially organized\", says: \"We found that the centers of granulomas have a pro-inflammatory environment.\" If Source 2 means this passage, the statement is supported."
+    },
+    {
+     "statement": "The pro-inflammatory environment in the centers of granulomas is characterized by the presence of antimicrobial peptides.",
+     "verdict": 1,
+     "reason": "The context says the centers of granulomas have a pro-inflammatory environment \"characterized by the presence of antimicrobial peptides, reactive oxygen species and pro-inflammatory eicosanoids.\""
+    },
+    {
+     "statement": "The pro-inflammatory environment in the centers of granulomas is characterized by the presence of reactive oxygen species.",
+     "verdict": 1,
+     "reason": "The context lists reactive oxygen species among the features that characterize the pro-inflammatory environment in granuloma centers."
+    },
+    {
+     "statement": "The pro-inflammatory environment in the centers of granulomas is characterized by the presence of pro-inflammatory eicosanoids.",
+     "verdict": 1,
+     "reason": "The context lists pro-inflammatory eicosanoids among the features that characterize the pro-inflammatory environment in granuloma centers."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim about the pro-inflammatory environment in the centers of granulomas supported by the sources, and what evidence does Source 2 give for it?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim about the pro-inflammatory environment in the centers of granulomas supported by the sources, and what evidence is cited?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "501",
+   "claim": "Headaches are not correlated with cognitive impairment.",
+   "gold": "SUPPORT",
+   "verdict": "NOT ENOUGH INFORMATION",
+   "verdict_correct": false,
+   "gold_retrieved": true,
+   "retrieved": [
+    "17930286",
+    "24865781",
+    "21274919",
+    "24510595",
+    "42095718"
+   ],
+   "gold_docs": [
+    "17930286"
+   ],
+   "faithfulness": 0.0,
+   "answer_relevancy": 0.0,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.3333333333333333,
+   "own_unsupported": [
+    "Source 3 states that 'Evidence was lacking for cognitive impairment for any headache type with or without brain lesions'",
+    "The sources do not provide conclusive evidence for or against the claim in general"
+   ],
+   "reference": "Evidence was lacking for cognitive impairment for any headache type with or without brain lesions.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that headaches are not correlated with cognitive impairment is neither supported nor contradicted by the provided sources.",
+     "verdict": 0,
+     "reason": "The context includes a study stating evidence was lacking for cognitive impairment with any headache type, which is some support for the claim, though not conclusive. Saying it is neither supported nor contradicted is not directly inferable, since the source gives partial support."
+    },
+    {
+     "statement": "Source 3 states that \"Evidence was lacking for cognitive impairment for any headache type with or without brain lesions.\"",
+     "verdict": 0,
+     "reason": "The quoted sentence appears in the first source passage (the EVA-MRI study), not in a third source. Source numbering is not given, and the quote is in the first passage, so the attribution to Source 3 cannot be inferred. The quote text itself matches the context."
+    },
+    {
+     "statement": "The finding in Source 3 only applies to a specific study population.",
+     "verdict": 0,
+     "reason": "The study is a population based study of 780 participants in Nantes, France, so the finding applies to that population. However, the statement refers to Source 3, which is not identifiable as this study."
+    },
+    {
+     "statement": "The finding in Source 3 does not provide conclusive evidence for or against the claim that headaches are not correlated with cognitive impairment in general.",
+     "verdict": 0,
+     "reason": "The context does not discuss the generalizability or conclusiveness of the finding beyond the study, and the Source 3 reference does not match the passage. This is an evaluative judgment that is not directly stated in the context."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is there a correlation between headaches and cognitive impairment?",
+     "noncommittal": 1
+    },
+    {
+     "question": "Is there a correlation between headaches and cognitive impairment?",
+     "noncommittal": 1
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 0.0
+  },
+  {
+   "id": "1029",
+   "claim": "Reduced responsiveness to interleukin-2 in regulatory T cells is associated with greater resistance to autoimmune diseases such as Type 1 Diabetes.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "11899391",
+    "13923140",
+    "2388819",
+    "23342845",
+    "13940200"
+   ],
+   "gold_docs": [
+    "13923140",
+    "13940200",
+    "11899391"
+   ],
+   "faithfulness": 0.5,
+   "answer_relevancy": 0.8575838043224604,
+   "context_recall": 1.0,
+   "context_precision": 0.6,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "We demonstrated that the presence of an autoimmune disease-associated IL2RA haplotype correlates with diminished IL-2 responsiveness in Ag-experienced CD4(+) T cells, as measured by phosphorylation of STAT5a, and is associated with lower levels of FOXP3 expression by Tregs and a reduction in their ability to suppress proliferation of autologous effector T cells. In order to test directly that an approximately twofold reduction in IL-2 underpins the Idd3-linked destabilization of immune homeostasis, we show that engineered haplodeficiency of Il2 gene expression not only reduces T cell IL-2 production by twofold but also mimics the autoimmune dysregulatory effects of the naturally occurring susceptibility alleles of Il2. Reduced IL-2 production achieved by either genetic mechanism correlates with reduced function of CD4+ CD25+ regulatory T cells, which are critical for maintaining immune homeostasis. Furthermore, we have associated IL2RA T1D susceptibility genotypes with lower circulating levels of the biomarker, soluble IL-2RA (P = 6.28 × 10−28), suggesting that an inherited lower immune responsiveness predisposes to T1D.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is contradicted by Source 2.",
+     "verdict": 0,
+     "reason": "The statement refers to an unspecified claim and sources that are not defined in the context. The context cannot be used to determine whether any claim is contradicted, so it cannot be directly inferred."
+    },
+    {
+     "statement": "Source 2 states that reduced IL-2 production underpins the autoimmune dysregulatory effects of susceptibility alleles in autoimmune diseases like Type 1 Diabetes.",
+     "verdict": 0,
+     "reason": "The second passage (Interleukin-2 gene variation impairs regulatory T cell function and causes autoimmunity) says that an approximately twofold reduction in IL-2 underpins the Idd3-linked destabilization of immune homeostasis and that the susceptibility alleles have autoimmune dysregulatory effects. However, it is about mouse chromosome 3 (Idd3), and the passage does not mention Type 1 Diabetes. Describing it as being about autoimmune diseases like Type 1 Diabetes goes beyond what the passage states, and the numbering of sources is not defined in the context."
+    },
+    {
+     "statement": "Reduced responsiveness to interleukin-2 in regulatory T cells may actually contribute to greater susceptibility to autoimmune diseases.",
+     "verdict": 1,
+     "reason": "The first passage shows that a type 1 diabetes-associated IL2RA haplotype correlates with diminished IL-2 responsiveness (reduced STAT5a phosphorylation), lower FOXP3 expression and reduced suppressive function in Tregs. It concludes that this affects susceptibility to autoimmune and inflammatory diseases. The second passage also links reduced IL-2 to reduced Treg function and autoimmunity."
+    },
+    {
+     "statement": "Reduced responsiveness to interleukin-2 in regulatory T cells does not contribute to greater resistance to autoimmune diseases.",
+     "verdict": 1,
+     "reason": "The context consistently links reduced IL-2 signaling or production to diminished Treg function and increased autoimmune susceptibility. This implies it does not confer greater resistance. The statement is consistent with the context and follows from it."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that reduced responsiveness to interleukin-2 in regulatory T cells confers resistance to autoimmune diseases supported by the sources?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that reduced responsiveness to interleukin-2 in regulatory T cells confers resistance to autoimmune diseases supported by the sources?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 0.6666666666666666
+  },
+  {
+   "id": "1163",
+   "claim": "The DdrB protein from Deinococcus radiodurans is an alternative SSB.",
+   "gold": "SUPPORT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": false,
+   "gold_retrieved": true,
+   "retrieved": [
+    "15305881",
+    "799586",
+    "18261004",
+    "8065561",
+    "21383026"
+   ],
+   "gold_docs": [
+    "15305881"
+   ],
+   "faithfulness": 0.5,
+   "answer_relevancy": 0.7781782437346799,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "The need for a unique ssDNA binding function in response to severe damage, suggests a distinct role for DdrB which may encompass not only standard SSB protein function in protection of ssDNA, but also more specialized roles in protein recruitment or DNA architecture maintenance.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The answer is CONTRADICTED.",
+     "verdict": 0,
+     "reason": "This is a meta-statement about a verdict, not a factual claim that can be inferred from the context. The context does not mention any answer or verdict."
+    },
+    {
+     "statement": "The claim states that the DdrB protein is an alternative SSB.",
+     "verdict": 0,
+     "reason": "The context does not contain any claim about DdrB being an alternative SSB. It only describes DdrB as an ssDNA binding protein unique to Deinococcus spp. with a novel fold. The term alternative SSB is used for SsbB in B. subtilis and S. pneumoniae, not DdrB."
+    },
+    {
+     "statement": "Source 1 contradicts the claim that the DdrB protein is an alternative SSB.",
+     "verdict": 0,
+     "reason": "The context does not contain a claim or a labeled Source 1 that can be evaluated for contradiction. The DdrB passage describes a novel fold distinct from other SSB proteins, but it does not explicitly address or contradict a claim about DdrB being an alternative SSB."
+    },
+    {
+     "statement": "Source 1 states that DdrB is unique to Deinococcus spp.",
+     "verdict": 1,
+     "reason": "The DdrB passage states that DdrB is a single-stranded DNA binding protein unique to Deinococcus spp."
+    },
+    {
+     "statement": "Source 1 states that DdrB forms a novel fold.",
+     "verdict": 1,
+     "reason": "The DdrB passage states that the crystal structure reveals that DdrB comprises a novel fold."
+    },
+    {
+     "statement": "The novel fold formed by DdrB is distinct from all other single-stranded binding (SSB) proteins.",
+     "verdict": 1,
+     "reason": "The context states that DdrB comprises a novel fold that is structurally and topologically distinct from all other single-stranded binding (SSB) proteins characterized to date."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that DdrB is an alternative single-stranded binding (SSB) protein supported or contradicted by the source?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that DdrB is an alternative SSB supported or contradicted by the source, and why?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 0.75
+  },
+  {
+   "id": "219",
+   "claim": "CX3CR1 on the Th2 cells suppresses airway inflammation.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "21366394",
+    "20311968",
+    "40365566",
+    "696006",
+    "2042250"
+   ],
+   "gold_docs": [
+    "21366394"
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.6804380839334232,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Here we found that untreated CX3CR1-deficient mice or wild-type (WT) mice treated with CX3CR1-blocking reagents show reduced lung disease upon allergen sensitization and challenge. Transfer of WT CD4(+) T cells into CX3CR1-deficient mice restored the cardinal features of asthma, and CX3CR1-blocking reagents prevented airway inflammation in CX3CR1-deficient recipients injected with WT T(H)2 cells.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that CX3CR1 on Th2 cells suppresses airway inflammation is contradicted by the sources.",
+     "verdict": 1,
+     "reason": "The context shows CX3CR1 deficiency or blockade reduces lung disease, and CX3CR1 signaling promotes Th2 survival in inflamed lungs. This contradicts any claim that CX3CR1 suppresses airway inflammation."
+    },
+    {
+     "statement": "According to Source 1, CX3CR1 signaling promotes T(H)2 survival in the inflamed lungs.",
+     "verdict": 1,
+     "reason": "The first passage says: \"We found that CX3CR1 signaling promoted T(H)2 survival in the inflamed lungs.\""
+    },
+    {
+     "statement": "CX3CR1 signaling promoting T(H)2 survival in the inflamed lungs suggests that CX3CR1 supports airway inflammation.",
+     "verdict": 1,
+     "reason": "The context says CX3CR1 is required for airway inflammation by promoting T helper cell survival. CX3CR1-deficient mice show reduced lung disease. So the survival effect supports inflammation."
+    },
+    {
+     "statement": "CX3CR1 does not suppress airway inflammation.",
+     "verdict": 1,
+     "reason": "The context shows CX3CR1 is required for airway inflammation. Its absence or blockade reduces disease, so it does not suppress inflammation."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Does CX3CR1 signaling suppress airway inflammation or support it by promoting T(H)2 survival in the inflamed lungs?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What role does CX3CR1 signaling play in airway inflammation, and does it suppress or support it?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "593",
+   "claim": "Incidence of heart failure decreased by 10% in women since 1979.",
+   "gold": "SUPPORT",
+   "verdict": "NOT ENOUGH INFORMATION",
+   "verdict_correct": false,
+   "gold_retrieved": true,
+   "retrieved": [
+    "19675911",
+    "20945963",
+    "31889025",
+    "24408040",
+    "25355575"
+   ],
+   "gold_docs": [
+    "19675911"
+   ],
+   "faithfulness": 0.25,
+   "answer_relevancy": 0.0,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.0,
+   "own_unsupported": [
+    "The claim that the incidence of heart failure decreased by 10% in women since 1979 is not supported or contradicted by the provided context.",
+    "The context only reports the incidence rates for men and women.",
+    "The context does not provide information on the percentage change over time."
+   ],
+   "reference": "RESULTS The incidence of heart failure was higher among men (378/100 000 persons; 95% confidence interval [CI], 361-395 for men; 289/100 000 persons; 95% CI, 277-300 for women) and did not change over time among men or women.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that the incidence of heart failure decreased by 10% in women since 1979 is not supported by the provided context.",
+     "verdict": 1,
+     "reason": "The context states that the incidence of heart failure did not change over time among men or women, so a 10% decrease in women is not supported."
+    },
+    {
+     "statement": "The claim that the incidence of heart failure decreased by 10% in women since 1979 is not contradicted by the provided context.",
+     "verdict": 0,
+     "reason": "The context explicitly says the incidence did not change over time among men or women, which contradicts a claimed 10% decrease in women."
+    },
+    {
+     "statement": "The provided context only reports the incidence rates for men and women.",
+     "verdict": 0,
+     "reason": "The context reports much more than incidence rates for men and women. It also covers survival, risk factors, hypertension, congenital heart disease admissions, and Russian cardiovascular mortality."
+    },
+    {
+     "statement": "The provided context does not provide information on the percentage change in the incidence of heart failure over time.",
+     "verdict": 0,
+     "reason": "The context says incidence did not change over time among men or women, which is information about change over time (effectively 0%). It does not give an explicit percentage figure, but it does address the trend, so this cannot be directly inferred."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that the incidence of heart failure decreased by 10% in women since 1979 supported by the provided context?",
+     "noncommittal": 1
+    },
+    {
+     "question": "Is the claim that the incidence of heart failure decreased by 10% in women since 1979 supported by the provided context?",
+     "noncommittal": 1
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 0.0
+  },
+  {
+   "id": "148",
+   "claim": "Autophagy declines in aged organisms.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "1084345",
+    "10012166",
+    "52887689",
+    "15728433",
+    "56528795"
+   ],
+   "gold_docs": [
+    "1084345"
+   ],
+   "faithfulness": 0.875,
+   "answer_relevancy": 0.7570108636184477,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "We have previously found that CMA activity declines in aged organisms and have proposed that this failure in cellular clearance could contribute to the accumulation of altered proteins, the abnormal cellular homeostasis and, eventually, the functional loss characteristic of aged organisms.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that autophagy declines in aged organisms is supported by the sources.",
+     "verdict": 1,
+     "reason": "The first source states that CMA activity declines in aged organisms, and the fifth source reports that autophagy-related proteins (LC3II/I, Beclin-1, LAMP2) decreased significantly with age in rat liver. Both support the claim."
+    },
+    {
+     "statement": "Source 1 states that \"CMA activity declines in aged organisms\".",
+     "verdict": 1,
+     "reason": "Source 1 says: \"We have previously found that CMA activity declines in aged organisms\"."
+    },
+    {
+     "statement": "Source 1 proposes that the decline in CMA activity could contribute to the accumulation of altered proteins.",
+     "verdict": 1,
+     "reason": "Source 1 says the authors \"have proposed that this failure in cellular clearance could contribute to the accumulation of altered proteins\"."
+    },
+    {
+     "statement": "Source 1 proposes that the decline in CMA activity could contribute to the functional loss characteristic of aging.",
+     "verdict": 1,
+     "reason": "Source 1 says the failure in cellular clearance could contribute to \"the functional loss characteristic of aged organisms\"."
+    },
+    {
+     "statement": "Source 5 mentions that mice lacking Omi/HtrA2 exhibited progeria symptoms.",
+     "verdict": 1,
+     "reason": "Source 5, the Omi/HtrA2 paper, states: \"Mice lacking Omi/HtrA2 exhibited progeria symptoms (premature aging)\"."
+    },
+    {
+     "statement": "Progeria symptoms are premature aging.",
+     "verdict": 1,
+     "reason": "Source 5 gives \"premature aging\" in parentheses as the explanation of \"progeria symptoms\"."
+    },
+    {
+     "statement": "The progeria symptoms in mice lacking Omi/HtrA2 were similar to the characteristics of autophagic insufficiency.",
+     "verdict": 1,
+     "reason": "Source 5 states that the progeria symptoms \"were similar to the characteristics of autophagic insufficiency\"."
+    },
+    {
+     "statement": "The similarity between progeria symptoms and autophagic insufficiency suggests a link between autophagy decline and aging.",
+     "verdict": 0,
+     "reason": "The context reports the similarity and says the authors conclude that Omi/HtrA2 participates in age-related autophagic deficiency, which offers insight into liver aging. It does not state that the similarity itself suggests a link between autophagy decline and aging, so this is an inference. It is a reasonable one given the context, but not stated directly."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is there evidence linking the decline of autophagy, such as reduced CMA activity, to aging, and what do the sources say about it?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that CMA activity declines with aging supported, and what evidence links autophagy decline to aging?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 0.8571428571428571
+  },
+  {
+   "id": "130",
+   "claim": "Articles published in open access format are more likely to be cited than traditional journals.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "27768226",
+    "4688277",
+    "10577574",
+    "14361849",
+    "2107238"
+   ],
+   "gold_docs": [
+    "27768226"
+   ],
+   "faithfulness": 0.8333333333333334,
+   "answer_relevancy": 0.6713052428138071,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "It provides robust evidence that open-access articles (OA articles) are more immediately recognized and cited than non-OA articles. The results of this natural experiment are clear: in the 4 to 16 months following publication, OA articles gained a significant citation advantage over non-OA articles during the same period. They are twice as likely to be cited 4 to 10 months after publication and almost three times as likely between 10 and 16 months. In the meantime, open-access advocates should be emboldened by tangible evidence for what has seemed obvious all along.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is SUPPORTED by the sources.",
+     "verdict": 0,
+     "reason": "This is a meta-statement about a claim that is not given in the context. It cannot be verified or inferred from the context itself, so it is not directly inferable."
+    },
+    {
+     "statement": "Source 1 describes a study by Gunther Eysenbach.",
+     "verdict": 1,
+     "reason": "The first passage describes a research article by Gunther Eysenbach, published in PLoS Biology, about citations of open-access articles."
+    },
+    {
+     "statement": "The study by Gunther Eysenbach found that open-access articles are more immediately recognized than non-open-access articles.",
+     "verdict": 1,
+     "reason": "The context says the article provides robust evidence that OA articles are more immediately recognized and cited than non-OA articles."
+    },
+    {
+     "statement": "The study by Gunther Eysenbach found that open-access articles are more immediately cited than non-open-access articles.",
+     "verdict": 1,
+     "reason": "The context says OA articles are more immediately recognized and cited than non-OA articles, and that they gained a significant citation advantage."
+    },
+    {
+     "statement": "Open-access articles were twice as likely to be cited 4-10 months after publication as non-open-access articles.",
+     "verdict": 1,
+     "reason": "The context says OA articles are twice as likely to be cited 4 to 10 months after publication."
+    },
+    {
+     "statement": "Open-access articles were almost three times as likely to be cited between 10-16 months after publication as non-open-access articles.",
+     "verdict": 1,
+     "reason": "The context says OA articles are almost three times as likely to be cited between 10 and 16 months after publication."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "What did the study by Gunther Eysenbach find about how often open-access articles are cited compared to non-open-access articles?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What did the study by Gunther Eysenbach find about how often open-access articles are cited compared to non-open-access articles?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "636",
+   "claim": "Inositol lipid 3-phosphatase PTEN converts Ptdlns(3,4)P 2 into phosphatidylinositol 4-phosphate.",
+   "gold": "SUPPORT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": false,
+   "gold_retrieved": true,
+   "retrieved": [
+    "42708716",
+    "24294572",
+    "14328288",
+    "34071621",
+    "19752008"
+   ],
+   "gold_docs": [
+    "24294572"
+   ],
+   "faithfulness": 0.6666666666666666,
+   "answer_relevancy": 0.7982554654506373,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.5,
+   "own_unsupported": [
+    "PTEN converts PI(3,4)P2 into phosphatidylinositol 3-phosphate",
+    "There is no information in the context that PTEN converts PI(3,4)P2 into phosphatidylinositol 4-phosphate"
+   ],
+   "reference": "Here we show that PTEN also functions as a PI(3,4)P2 3-phosphatase, both in vitro and in vivo.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is CONTRADICTED by the sources.",
+     "verdict": 0,
+     "reason": "This is a meta-level judgment about an unspecified claim, not a fact stated in the context. The context does not mention any claim or verdict about it, so it cannot be inferred."
+    },
+    {
+     "statement": "According to Source 2, PTEN functions as a PI(3,4)P2 3-phosphatase.",
+     "verdict": 1,
+     "reason": "The PTEN paper (\"PTEN Regulates PI(3,4)P2 Signaling Downstream of Class I PI3K\") states: \"Here we show that PTEN also functions as a PI(3,4)P2 3-phosphatase, both in vitro and in vivo.\""
+    },
+    {
+     "statement": "According to Source 2, PTEN converts PI(3,4)P2 into phosphatidylinositol 3-phosphate.",
+     "verdict": 0,
+     "reason": "The context says PTEN is a PI(3,4)P2 3-phosphatase. Removing the 3-phosphate from PI(3,4)P2 would give PI(4)P, not PI(3)P. The context never says PTEN produces PI(3)P, and the implied product contradicts this."
+    },
+    {
+     "statement": "Source 1 states that the novel human inositol polyphosphate 5-phosphatase type IV hydrolyzes only lipid substrates.",
+     "verdict": 1,
+     "reason": "The first source says: \"This enzyme hydrolyzes only lipid substrates, phosphatidylinositol 3,4,5-trisphosphate and phosphatidylinositol 4,5-bisphosphate.\" It designates the enzyme as type IV."
+    },
+    {
+     "statement": "Source 1 states that the lipid substrates hydrolyzed by the novel human inositol polyphosphate 5-phosphatase type IV are phosphatidylinositol 3,4,5-trisphosphate and phosphatidylinositol 4,5-bisphosphate.",
+     "verdict": 1,
+     "reason": "The first source names these two lipids as the substrates of the enzyme."
+    },
+    {
+     "statement": "There is no information in the context that PTEN converts Ptdlns(3,4)P2 into phosphatidylinositol 4-phosphate.",
+     "verdict": 1,
+     "reason": "The context says PTEN is a PI(3,4)P2 3-phosphatase but never names the product. The product, PI(4)P, is only implied by the chemistry. So the context has no explicit statement that PTEN converts PI(3,4)P2 into PI(4)P, and the statement holds."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Does PTEN convert PI(3,4)P2 into phosphatidylinositol 4-phosphate, and what do the sources say about its function as a phosphatase?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Does PTEN convert PtdIns(3,4)P2 into phosphatidylinositol 4-phosphate, according to the provided context?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 0.8
+  },
+  {
+   "id": "911",
+   "claim": "PKG-la plays an essential role in expression of pain hypersensitivity in PGK-la knockout mice.",
+   "gold": "SUPPORT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": false,
+   "gold_retrieved": true,
+   "retrieved": [
+    "11254556",
+    "10666475",
+    "12130690",
+    "14188138",
+    "32927401"
+   ],
+   "gold_docs": [
+    "11254556"
+   ],
+   "faithfulness": 0.6666666666666666,
+   "answer_relevancy": 0.682768949954228,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Here, we found that Protein Kinase G1 (PKG-I) localized presynaptically in nociceptor terminals plays an essential role in the expression of spinal LTP. Our results thus indicate that presynaptic mechanisms involving an increase in release probability from nociceptors are operational in the expression of synaptic LTP on spinal-PAG projection neurons and that PKG-I localized in presynaptic nociceptor terminals plays an essential role in this process to regulate pain sensitivity.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is contradicted by Source 1.",
+     "verdict": 0,
+     "reason": "This is a meta-statement about a claim and Source 1 that is not part of the context. The context contains no claim and no numbered sources, so it cannot be inferred from the context."
+    },
+    {
+     "statement": "Source 1 states that PKG-I localized presynaptically in nociceptor terminals plays an essential role in the expression of spinal LTP.",
+     "verdict": 1,
+     "reason": "The first passage in the context says that Protein Kinase G1 (PKG-I) localized presynaptically in nociceptor terminals plays an essential role in the expression of spinal LTP. The context has no numbered sources, but the first passage can be treated as Source 1."
+    },
+    {
+     "statement": "Source 1 states that PKG-I knockout mice (SNS-PKG-I(-/-) mice) showed marked defects in several models of activity-induced nociceptive hypersensitivity.",
+     "verdict": 1,
+     "reason": "The first passage says that behavioural analyses in vivo showed marked defects in SNS-PKG-I(-/-) mice in several models of activity-induced nociceptive hypersensitivity. These are nociceptor-specific knockout mice, but the statement still matches the passage."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim about PKG-I's role in spinal LTP and nociceptive hypersensitivity supported by Source 1?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim about PKG-I's role in spinal LTP and nociceptive hypersensitivity supported or contradicted by the source?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "1104",
+   "claim": "Stroke patients with prior use of direct oral anticoagulants have a lower risk of in-hospital mortality than stroke patients with prior use of warfarin.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "3898784",
+    "4910408",
+    "11718220",
+    "34338075",
+    "32328114"
+   ],
+   "gold_docs": [
+    "3898784"
+   ],
+   "faithfulness": 0.8333333333333334,
+   "answer_relevancy": 0.58129434976508,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "The unadjusted in-hospital mortality rates were 32.6% for warfarin, 26.5% for NOACs, and 22.5% for no OACs. Compared with patients without prior use of OACs, the risk of in-hospital mortality was higher among patients with prior use of warfarin (adjusted risk difference [ARD], 9.0% [97.5% CI, 7.9% to 10.1%]; adjusted odds ratio [AOR], 1.62 [97.5% CI, 1.53 to 1.71]) and higher among patients with prior use of NOACs (ARD, 3.3% [97.5% CI, 1.7% to 4.8%]; AOR, 1.21 [97.5% CI, 1.11-1.32]). Compared with patients with prior use of warfarin, patients with prior use of NOACs had a lower risk of in-hospital mortality (ARD, −5.7% [97.5% CI, −7.3% to −4.2%]; AOR, 0.75 [97.5% CI, 0.69 to 0.81]). Prior use of NOACs, compared with prior use of warfarin, was associated with lower risk of in-hospital mortality.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is SUPPORTED by the sources.",
+     "verdict": 0,
+     "reason": "This is a meta-statement about the evaluation, not a factual claim inferable from the context. However, the specific details about NOAC vs warfarin mortality in the context do support the claim that follows, but the statement itself is not a content claim derivable from the context."
+    },
+    {
+     "statement": "Source 1 states that prior use of NOACs (direct oral anticoagulants) was associated with a lower risk of in-hospital mortality compared to prior use of warfarin.",
+     "verdict": 1,
+     "reason": "The first source's conclusion states that prior use of NOACs, compared with prior use of warfarin, was associated with lower risk of in-hospital mortality. NOACs are also referred to as direct oral anticoagulants in the context."
+    },
+    {
+     "statement": "Source 1 reports an adjusted risk difference (ARD) of -5.7% for in-hospital mortality with prior NOAC use compared to prior warfarin use.",
+     "verdict": 1,
+     "reason": "The context reports ARD of −5.7% for NOACs compared with warfarin."
+    },
+    {
+     "statement": "The 97.5% confidence interval for the adjusted risk difference is −7.3% to −4.2%.",
+     "verdict": 1,
+     "reason": "The context gives ARD −5.7% with a 97.5% CI of −7.3% to −4.2% for NOACs versus warfarin."
+    },
+    {
+     "statement": "Source 1 reports an adjusted odds ratio (AOR) of 0.75 for in-hospital mortality with prior NOAC use compared to prior warfarin use.",
+     "verdict": 1,
+     "reason": "The context reports AOR 0.75 for NOACs compared with warfarin."
+    },
+    {
+     "statement": "The 97.5% confidence interval for the adjusted odds ratio is 0.69 to 0.81.",
+     "verdict": 1,
+     "reason": "The context gives AOR 0.75 with a 97.5% CI of 0.69 to 0.81 for NOACs versus warfarin."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "How does prior use of NOACs compare to prior use of warfarin in terms of in-hospital mortality risk?",
+     "noncommittal": 0
+    },
+    {
+     "question": "How does prior use of NOACs compare with prior use of warfarin in terms of in-hospital mortality risk?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "1259",
+   "claim": "The relationship between a breast cancer patient's capacity to metabolize tamoxifen and treatment outcome is dependent on the patient's genetic make-up.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "24341590",
+    "12438901",
+    "20454006",
+    "13069283",
+    "23284774"
+   ],
+   "gold_docs": [
+    "24341590"
+   ],
+   "faithfulness": 0.75,
+   "answer_relevancy": 0.5925232103130836,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.8,
+   "own_unsupported": [
+    "Source 2 (the ATLAS trial on tamoxifen duration) suggests that the relationship between CYP2D6 activity and treatment outcome is significant."
+   ],
+   "reference": "Compared with extensive metabolizers, there was a significantly increased risk of recurrence for heterozygous extensive/intermediate metabolizers (time to recurrence adjusted hazard ratio [HR], 1.40; 95% confidence interval [CI], 1.04-1.90) and for poor metabolizers (time to recurrence HR, 1.90; 95% CI, 1.10-3.28). Compared with extensive metabolizers, those with decreased CYP2D6 activity (heterozygous extensive/intermediate and poor metabolism) had worse event-free survival (HR, 1.33; 95% CI, 1.06-1.68) and disease-free survival (HR, 1.29; 95% CI, 1.03-1.61), but there was no significant difference in overall survival (HR, 1.15; 95% CI, 0.88-1.51). CONCLUSION Among women with breast cancer treated with tamoxifen, there was an association between CYP2D6 variation and clinical outcomes, such that the presence of 2 functional CYP2D6 alleles was associated with better clinical outcomes and the presence of nonfunctional or reduced-function alleles with worse outcomes.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is supported by Sources 1, 2, and 4.",
+     "verdict": 0,
+     "reason": "This is a meta-statement about a claim not given in the context. Sources 1 and 4 relate to CYP2D6 and tamoxifen, but Source 2 (ATLAS) is about the duration of tamoxifen treatment and does not address CYP2D6. The statement as a whole cannot be directly inferred."
+    },
+    {
+     "statement": "Source 1 states that CYP2D6 polymorphisms are associated with clinical outcomes in women receiving adjuvant tamoxifen treatment.",
+     "verdict": 1,
+     "reason": "The conclusion of the first source says there was an association between CYP2D6 variation and clinical outcomes among women with breast cancer treated with tamoxifen."
+    },
+    {
+     "statement": "Source 1 reports that patients with decreased CYP2D6 activity (heterozygous extensive/intermediate and poor metabolism) had worse event-free survival compared to extensive metabolizers.",
+     "verdict": 1,
+     "reason": "The results state that those with decreased CYP2D6 activity had worse event-free survival (HR 1.33; 95% CI 1.06-1.68) compared with extensive metabolizers."
+    },
+    {
+     "statement": "Source 1 reports that patients with decreased CYP2D6 activity (heterozygous extensive/intermediate and poor metabolism) had worse disease-free survival compared to extensive metabolizers.",
+     "verdict": 1,
+     "reason": "The results state that those with decreased CYP2D6 activity had worse disease-free survival (HR 1.29; 95% CI 1.03-1.61) compared with extensive metabolizers."
+    },
+    {
+     "statement": "Source 2 shows that continuing tamoxifen to 10 years rather than stopping at 5 years produces a further reduction in recurrence and mortality, particularly after year 10.",
+     "verdict": 1,
+     "reason": "The interpretation of the ATLAS trial says that for women with ER-positive disease, continuing tamoxifen to 10 years rather than stopping at 5 years produces a further reduction in recurrence and mortality, particularly after year 10."
+    },
+    {
+     "statement": "Source 2 suggests that the relationship between CYP2D6 activity and treatment outcome is significant.",
+     "verdict": 0,
+     "reason": "The ATLAS source does not mention CYP2D6 at all. It covers only the duration of tamoxifen treatment."
+    },
+    {
+     "statement": "Source 4 confirms that genetic polymorphisms in CYP2D6 are associated with an impact on the pharmacokinetics of tamoxifen and its metabolites.",
+     "verdict": 1,
+     "reason": "The Spanish study found that the CYP2D6*4/*4 genotype was inversely associated with 4-hydroxy tamoxifen and endoxifen levels, and that poor metabolizers had endoxifen and 4-hydroxy tamoxifen levels 25% lower than extensive metabolizers. This supports an impact on the pharmacokinetics of tamoxifen metabolites."
+    },
+    {
+     "statement": "Genetic polymorphisms in CYP2D6 can affect treatment outcomes of tamoxifen.",
+     "verdict": 1,
+     "reason": "The first source reports an association between CYP2D6 variation and clinical outcomes in women treated with tamoxifen, including higher recurrence risk and worse event-free and disease-free survival for reduced-function genotypes."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that CYP2D6 activity affects clinical outcomes in women receiving adjuvant tamoxifen supported by the provided sources?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that CYP2D6 activity is related to clinical outcomes in women receiving adjuvant tamoxifen supported by the sources?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 0.8571428571428571
+  },
+  {
+   "id": "721",
+   "claim": "Lupus-prone mice infected with curliproducing bacteria have higher autoantibody titers compared to controls.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "1834762",
+    "12670680",
+    "14853989",
+    "9784254",
+    "1996292"
+   ],
+   "gold_docs": [
+    "1834762"
+   ],
+   "faithfulness": 0.6666666666666666,
+   "answer_relevancy": 0.6777795303714449,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "We also found that the infection of lupus-prone mice with curli-producing bacteria triggered higher autoantibody titers compared to curli-deficient bacteria.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is supported by Source 1.",
+     "verdict": 0,
+     "reason": "The statement refers to an unspecified claim and a Source 1 that are not defined in the context. The context contains several abstracts, but no claim or labeled sources, so this cannot be directly inferred from the context."
+    },
+    {
+     "statement": "Source 1 states that curli-DNA composites triggered immune activation and production of autoantibodies in lupus-prone and wild-type mice when given systemically.",
+     "verdict": 1,
+     "reason": "The first abstract (Amyloid-DNA Composites of Bacterial Biofilms Stimulate Autoimmunity) says: \"When given systemically, curli-DNA composites triggered immune activation and production of autoantibodies in lupus-prone and wild-type mice.\" The context does not label it Source 1, but it is the first passage, and its content matches the statement."
+    },
+    {
+     "statement": "Source 1 states that the infection of lupus-prone mice with curli-producing bacteria triggered higher autoantibody titers compared to curli-deficient bacteria.",
+     "verdict": 1,
+     "reason": "The first abstract says: \"We also found that the infection of lupus-prone mice with curli-producing bacteria triggered higher autoantibody titers compared to curli-deficient bacteria.\" The content matches the statement, and it is the first passage."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that curli-DNA composites trigger immune activation and autoantibody production in lupus-prone mice supported by the source?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim supported by Source 1, and what evidence does Source 1 provide regarding curli-DNA composites and autoantibody production in lupus-prone mice?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "847",
+   "claim": "New drugs for tuberculosis often do not penetrate the necrotic portion of a tuberculosis lesion in high concentrations.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "16787954",
+    "4424888",
+    "341324",
+    "5284188",
+    "32023005"
+   ],
+   "gold_docs": [
+    "16787954"
+   ],
+   "faithfulness": 0.5,
+   "answer_relevancy": 0.7050620177994085,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.5,
+   "own_unsupported": [
+    "New drugs for tuberculosis can penetrate the necrotic portion of a tuberculosis lesion in high concentrations."
+   ],
+   "reference": "Rifampicin even accumulates in necrotic caseum, a critical lesion site where persisting tubercle bacilli reside.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that new drugs for tuberculosis often do not penetrate the necrotic portion of a tuberculosis lesion in high concentrations is contradicted by the sources.",
+     "verdict": 0,
+     "reason": "The context shows rifampicin accumulates in necrotic caseum, but moxifloxacin does not diffuse well in caseum. The sources therefore do not contradict the claim as a whole. They show that penetration differs by drug. Also, rifampicin is an old drug, not a new one, so the context does not address new drugs in general."
+    },
+    {
+     "statement": "Source 1 states that rifampicin \"even accumulates in necrotic caseum\".",
+     "verdict": 1,
+     "reason": "The first passage says: \"Rifampicin even accumulates in necrotic caseum, a critical lesion site where persisting tubercle bacilli reside.\""
+    },
+    {
+     "statement": "Necrotic caseum is a critical lesion site where persisting tubercle bacilli reside.",
+     "verdict": 1,
+     "reason": "The first passage describes necrotic caseum in these words: \"a critical lesion site where persisting tubercle bacilli reside.\""
+    },
+    {
+     "statement": "The statement in Source 1 about rifampicin suggests that new drugs for tuberculosis can penetrate the necrotic portion of a tuberculosis lesion in high concentrations.",
+     "verdict": 0,
+     "reason": "The statement is about rifampicin, which is an established drug and not a new one. The same passage also says moxifloxacin does not diffuse well in caseum. The context does not support generalizing from rifampicin to new drugs."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Can new drugs for tuberculosis penetrate the necrotic portion of a tuberculosis lesion in high concentrations?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Do new drugs for tuberculosis penetrate the necrotic portion of a tuberculosis lesion in high concentrations?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 0.6666666666666666
+  },
+  {
+   "id": "597",
+   "claim": "Incidence rates of cervical cancer have decreased.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "36355784",
+    "23136735",
+    "25742130",
+    "5433667",
+    "46695481"
+   ],
+   "gold_docs": [
+    "12779444",
+    "36355784",
+    "25742130"
+   ],
+   "faithfulness": 0.6666666666666666,
+   "answer_relevancy": 0.6790740387211206,
+   "context_recall": 0.5,
+   "context_precision": 0.4,
+   "own_faithfulness": 0.8,
+   "own_unsupported": [
+    "Finland's 2003 incidence rate of 4.0 represents a significant decrease compared to the Netherlands rate of 4.9 (i.e., the comparison is framed as a temporal decline for Finland relative to Netherlands)."
+   ],
+   "reference": "The number of women dying from cervical cancer in 1997 was 7% lower than in 1996 and has fallen by over 25% since 1992.1 Such rapid change must be at least partly due to cervical screening, although strong cohort effects have caused large fluctuations in cervical mortality in the past.2 We modelled mortality data, taking into account the effects of age and year of birth and looking for trends in time within four age groups to estimate the beneficial effects of cervical screening. Incidence and mortality rates have declined more in Finland. RESULTS The mean incidence of cervical carcinoma in the early 1960s was 15.4 per 10(5) woman-years. In 1991, it was only 2.7 per 10(5) woman-years.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that incidence rates of cervical cancer have decreased is supported by Sources 1, 3, and 5.",
+     "verdict": 0,
+     "reason": "Source 1 (Finland incidence fell from 15.4 to 2.7) and Source 3 (incidence and mortality declined in Finland and the Netherlands) support a decrease in cervical cancer incidence. Source 5 only reports reduced incidence of grade 2 or 3 CIN or cancer at subsequent screening exams in the HPV plus Pap group compared with controls. It does not report a decrease in cervical cancer incidence rates over time. The context also does not number the sources or make this claim."
+    },
+    {
+     "statement": "According to Source 1, the mean incidence of cervical carcinoma in Finland decreased from 15.4 per 10(5) woman-years in the early 1960s to 2.7 per 10(5) woman-years in 1991.",
+     "verdict": 1,
+     "reason": "The first passage states the mean incidence was 15.4 per 10(5) woman-years in the early 1960s and only 2.7 in 1991 in the Finnish screening program."
+    },
+    {
+     "statement": "Source 3 reports that age-adjusted incidence rates of cervical cancer in Finland were 4.0 per 100,000 woman-years in 2003.",
+     "verdict": 1,
+     "reason": "The third passage states that in 2003 age-adjusted incidence and mortality in Finland were 4.0 and 0.9 per 100,000 woman-years."
+    },
+    {
+     "statement": "The age-adjusted incidence rate of 4.0 per 100,000 woman-years in Finland in 2003 is a significant decrease compared to the rate in the Netherlands.",
+     "verdict": 0,
+     "reason": "The context gives 4.0 for Finland and 4.9 for the Netherlands and says rates declined more in Finland. It does not say the difference is significant, and it does not describe it as a decrease relative to the Netherlands."
+    },
+    {
+     "statement": "The age-adjusted incidence rate of cervical cancer in the Netherlands was 4.9 per 100,000 woman-years.",
+     "verdict": 1,
+     "reason": "The third passage gives the 2003 age-adjusted incidence in the Netherlands as 4.9 per 100,000 woman-years."
+    },
+    {
+     "statement": "Source 5 states that the addition of an HPV test to the Pap test reduced the incidence of grade 2 or 3 cervical intraepithelial neoplasia or cancer detected by subsequent screening examinations.",
+     "verdict": 1,
+     "reason": "The conclusion of the fifth passage says adding an HPV test to the Pap test reduces the incidence of grade 2 or 3 CIN or cancer detected by subsequent screening examinations."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim about the decrease in cervical cancer incidence in Finland supported by the sources?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that cervical cancer incidence in Finland decreased following the introduction of screening supported by the sources?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 0.8
+  },
+  {
+   "id": "338",
+   "claim": "Dexamethasone decreases risk of postoperative bleeding.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "24211561",
+    "23349986",
+    "36288526",
+    "15948830",
+    "20645335"
+   ],
+   "gold_docs": [
+    "23349986"
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.8491517138743779,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Two of 53 (4%; 95% CI, 0.5%-13%) children who received placebo had bleeding compared with 6 of 53 (11%; 95% CI, 4%-23%), 2 of 51 (4%; 95% CI, 0.5%-13%), and 12 of 50 (24%; 95% CI, 13%-38%) who received dexamethasone at 0.05, 0.15, and 0.5 mg/kg, respectively (P = .003). Dexamethasone, 0.5 mg/kg, was associated with the highest bleeding risk (adjusted relative risk, 6.80; 95% CI, 1.77-16.5). Eight children had to undergo emergency reoperation because of bleeding, all of whom had received dexamethasone. TRIAL REGISTRATION clinicaltrials.gov Identifier: NCT00403806.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that dexamethasone decreases risk of postoperative bleeding is contradicted by the sources.",
+     "verdict": 1,
+     "reason": "The context reports that dexamethasone was associated with an increased risk of postoperative bleeding after tonsillectomy, with the highest risk at 0.5 mg/kg. Eight children who needed emergency reoperation for bleeding had all received dexamethasone. The trial was stopped early for safety reasons. This contradicts a claim that dexamethasone decreases bleeding risk."
+    },
+    {
+     "statement": "Source 2 reports that dexamethasone was associated with an increased risk of postoperative bleeding.",
+     "verdict": 1,
+     "reason": "The second passage, the randomized trial of dexamethasone and the risk of nausea, vomiting and postoperative bleeding after tonsillectomy in children, concludes that dexamethasone was associated with an increased risk of postoperative bleeding."
+    },
+    {
+     "statement": "The increased risk of postoperative bleeding with dexamethasone was particularly evident at a dose of 0.5 mg/kg.",
+     "verdict": 1,
+     "reason": "The context states that dexamethasone at 0.5 mg/kg was associated with the highest bleeding risk. Bleeding occurred in 12 of 50 children (24%) at this dose, against 4% with placebo."
+    },
+    {
+     "statement": "The dexamethasone dose of 0.5 mg/kg resulted in an adjusted relative risk of 6.80 for postoperative bleeding.",
+     "verdict": 1,
+     "reason": "The context gives an adjusted relative risk of 6.80 for dexamethasone at 0.5 mg/kg."
+    },
+    {
+     "statement": "The 95% confidence interval for the adjusted relative risk of 6.80 was 1.77-16.5.",
+     "verdict": 1,
+     "reason": "The context gives the 95% CI for the adjusted relative risk of 6.80 as 1.77-16.5."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "According to the source, was dexamethasone associated with an increased risk of postoperative bleeding, and at what dose and relative risk?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that dexamethasone is associated with an increased risk of postoperative bleeding supported or contradicted by the sources, and at what dose and relative risk?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "1088",
+   "claim": "Silencing of Bcl2 is important for the maintenance and progression of tumors.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "14863011",
+    "37549932",
+    "11915280",
+    "4323425",
+    "5765455"
+   ],
+   "gold_docs": [
+    "37549932"
+   ],
+   "faithfulness": 0.3333333333333333,
+   "answer_relevancy": 0.8176041528382219,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.5,
+   "own_unsupported": [
+    "This suggests that Bcl2 may not be essential for tumor maintenance"
+   ],
+   "reference": "Eliminating BCL-2 yielded rapid loss of leukemic cells and significantly prolonged survival, formally validating BCL-2 as a rational target for cancer therapy.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that silencing of Bcl2 is important for the maintenance and progression of tumors is contradicted by Source 2.",
+     "verdict": 0,
+     "reason": "The context contains no sources numbered or labeled as Source 2, and nothing in it mentions a claim that silencing of Bcl2 is important for tumor maintenance. The second passage (Antiapoptotic BCL-2 is required for maintenance of a model leukemia) does show that BCL-2 is needed for tumor maintenance. That would contradict a claim that Bcl2 silencing matters. However, the statement refers to a specific claim and a Source 2 that the context does not define, so it cannot be directly inferred."
+    },
+    {
+     "statement": "Source 2 shows that eliminating Bcl2 in mice expressing a conditional Bcl-2 gene and constitutive c-myc resulted in rapid loss of leukemic cells.",
+     "verdict": 1,
+     "reason": "The second passage says that mice expressing a conditional BCL-2 gene and constitutive c-myc developed lymphoblastic leukemia, and that eliminating BCL-2 yielded rapid loss of leukemic cells and significantly prolonged survival. Taking Source 2 to be this passage, the statement matches the context."
+    },
+    {
+     "statement": "The rapid loss of leukemic cells after eliminating Bcl2 suggests that Bcl2 may not be essential for tumor maintenance.",
+     "verdict": 0,
+     "reason": "The context says the opposite. Eliminating BCL-2 caused rapid loss of leukemic cells, and the passage concludes that BCL-2 is required for maintenance of the model leukemia and is a rational target for cancer therapy. So Bcl2 appears essential for tumor maintenance."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim about Bcl2 being essential for tumor maintenance supported by the sources, and what evidence from conditional Bcl-2 and c-myc expressing mice addresses it?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that Bcl2 is essential for tumor maintenance supported or contradicted by the evidence from the sources?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 0.5
+  },
+  {
+   "id": "1339",
+   "claim": "Ultrasound guidance significantly raises the number of traumatic procedures when attempting needle insertion.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "15482274",
+    "11933721",
+    "22922353",
+    "41493639",
+    "4325398"
+   ],
+   "gold_docs": [
+    "15482274"
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.6791753697939469,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Ultrasound imaging reduced the risk of failed procedures (risk ratio 0.21 (95% confidence interval 0.10 to 0.43), P<0.001). Risk reduction was similar when subgroup analysis was performed for lumbar punctures (risk ratio 0.19 (0.07 to 0.56), P=0.002) or epidural catheterisations (0.23 (0.09 to 0.60), P=0.003). Ultrasound imaging also significantly reduced the risk of traumatic procedures (risk ratio 0.27 (0.11 to 0.67), P=0.005), the number of insertion attempts (mean difference -0.44 (-0.64 to -0.24), P<0.001), and the number of needle redirections (mean difference -1.00 (-1.24 to -0.75), P<0.001). CONCLUSIONS Ultrasound imaging can reduce the risk of failed or traumatic lumbar punctures and epidural catheterisations, as well as the number of needle insertions and redirections.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that ultrasound guidance significantly raises the number of traumatic procedures when attempting needle insertion is contradicted by the sources.",
+     "verdict": 1,
+     "reason": "The context states that ultrasound imaging significantly reduced the risk of traumatic procedures (risk ratio 0.27, P=0.005), so a claim that it raises traumatic procedures is contradicted by the context."
+    },
+    {
+     "statement": "According to Source 1, ultrasound imaging significantly reduced the risk of traumatic procedures when attempting needle insertion.",
+     "verdict": 1,
+     "reason": "The first source, the systematic review on lumbar punctures and epidural catheterisations, reports that ultrasound imaging significantly reduced the risk of traumatic procedures (risk ratio 0.27 (0.11 to 0.67), P=0.005)."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "What did Source 1 say about the effect of ultrasound imaging on the risk of traumatic procedures when attempting needle insertion?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What did Source 1 say about the effect of ultrasound imaging on the risk of traumatic procedures during needle insertion?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "859",
+   "claim": "Normal expression of RUNX1 has tumor-promoting effects.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "22049489",
+    "1982286",
+    "9076196",
+    "12315072",
+    "57783564"
+   ],
+   "gold_docs": [
+    "1982286"
+   ],
+   "faithfulness": 0.75,
+   "answer_relevancy": 0.7061316221458598,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.6666666666666666,
+   "own_unsupported": [
+    "Source 3 states that RUNX1 has a tumor-suppressor role in T cell transformation (T-ALL)"
+   ],
+   "reference": "Notably, a network structure analysis of this hierarchical network identified RUNX1 as a key mediator of the T-ALL induced by TLX1 and TLX3 and predicted a tumor-suppressor role for RUNX1 in T cell transformation.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that normal expression of RUNX1 has tumor-promoting effects is contradicted by the sources.",
+     "verdict": 1,
+     "reason": "The context describes RUNX1 as a tumor suppressor in gastric cancer (the first source) and in T-ALL (the second source), which contradicts the claim that normal RUNX1 expression is tumor-promoting. The context does not explicitly address a claim about normal expression having tumor-promoting effects, but the tumor-suppressor characterization is inconsistent with it."
+    },
+    {
+     "statement": "Source 3 states that RUNX1 has a tumor-suppressor role in T cell transformation (T-ALL).",
+     "verdict": 0,
+     "reason": "The tumor-suppressor role of RUNX1 in T cell transformation and T-ALL is stated in the second passage (the TLX oncogenic networks paper). The third passage is about GFI1 and GFI1B in endothelial to hematopoietic transition and says nothing about a tumor-suppressor role. Whether the statement holds depends on how sources are numbered, and by the order in the context the T-ALL passage is the second source, not the third."
+    },
+    {
+     "statement": "Source 4 suggests that RUNX1 functions as a transcription factor.",
+     "verdict": 1,
+     "reason": "The fourth passage (Early chromatin unfolding by RUNX1) refers to RUNX1 binding to Pu.1 cis-elements and says that \"individual transcription factors function in a differentiation stage-specific manner\" and refers to RUNX1 as an upstream regulator. This implies RUNX1 is a transcription factor."
+    },
+    {
+     "statement": "Source 4 suggests that RUNX1 regulates the hematopoietic gene expression program.",
+     "verdict": 1,
+     "reason": "The fourth passage says RUNX1 mediates chromatin remodeling at the Pu.1 locus and is needed for the specification and initiation of the hematopoietic gene expression program, though not for its maintenance. This supports the claim that RUNX1 regulates the hematopoietic gene expression program."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim about RUNX1 supported or contradicted by the sources, and what evidence is given?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What does the evidence say about the claim regarding RUNX1's role, and is the claim supported or contradicted?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 0.6666666666666666
+  },
+  {
+   "id": "1020",
+   "claim": "Rapid up-regulation and higher basal expression of interferon-induced genes increase survival of granule cell neurons that are infected by West Nile virus.",
+   "gold": "SUPPORT",
+   "verdict": "NOT ENOUGH INFORMATION",
+   "verdict_correct": false,
+   "gold_retrieved": true,
+   "retrieved": [
+    "10559501",
+    "9433958",
+    "12885341",
+    "26731863",
+    "2947124"
+   ],
+   "gold_docs": [
+    "9433958"
+   ],
+   "faithfulness": 0.2,
+   "answer_relevancy": 0.0,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.5,
+   "own_unsupported": [
+    "The sources do not provide information on the specific impact of rapid up-regulation and higher basal expression of interferon-induced genes on granule cell neurons infected with WNV"
+   ],
+   "reference": "By transducing cortical neurons with genes that were expressed more highly in granule cell neurons, we identified three interferon-stimulated genes (ISGs; Ifi27, Irg1 and Rsad2 (also known as Viperin)) that mediated the antiviral effects against different neurotropic viruses.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is not supported by the sources.",
+     "verdict": 0,
+     "reason": "The statement refers to a claim that is not present in the context, so it cannot be directly inferred from the context. The context contains only abstracts on IFN-β, neuronal innate immunity, mosquito lectins, IRF-3/IRF-7 and LCMV."
+    },
+    {
+     "statement": "The claim is not contradicted by the sources.",
+     "verdict": 0,
+     "reason": "No claim is given in the context, so whether it is contradicted cannot be inferred from the context."
+    },
+    {
+     "statement": "The sources discuss the antiviral effects of interferon subtypes, particularly IFN-β, on West Nile virus infection.",
+     "verdict": 1,
+     "reason": "The first abstract states that IFN-β knockout mice were more vulnerable to WNV infection. It reports enhanced viral replication in several tissues and cell types, and it concludes that IFN-β controls WNV pathogenesis."
+    },
+    {
+     "statement": "The sources do not provide information on the specific impact of rapid up-regulation and higher basal expression of interferon-induced genes on granule cell neurons infected with West Nile virus.",
+     "verdict": 0,
+     "reason": "The sources say that granule cell neurons have a higher expression of ISGs (Ifi27, Irg1, Viperin) and that this gives an enhanced antiviral response. They do not mention rapid up-regulation. They do not describe the specific impact of this on granule cell neurons infected with West Nile virus. The statement is therefore a reasonable reading, but it depends on a claim that is not in the context, so it cannot be directly inferred."
+    },
+    {
+     "statement": "The answer to whether the claim is supported or contradicted is NOT ENOUGH INFORMATION.",
+     "verdict": 0,
+     "reason": "The context does not contain the claim, and it gives no basis for this verdict. The conclusion cannot be directly inferred from the context."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "What is the impact of rapid up-regulation and higher basal expression of interferon-induced genes on granule cell neurons infected with West Nile virus?",
+     "noncommittal": 1
+    },
+    {
+     "question": "Is the claim about the impact of rapid up-regulation and higher basal expression of interferon-induced genes on granule cell neurons infected with West Nile virus supported by the sources?",
+     "noncommittal": 1
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 0.5
+  },
+  {
+   "id": "1379",
+   "claim": "Women with a higher birth weight are more likely to develop breast cancer later in life.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "17450673",
+    "25973484",
+    "16322674",
+    "16098747",
+    "13765757"
+   ],
+   "gold_docs": [
+    "16322674",
+    "27123743",
+    "23557241",
+    "17450673"
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.6696008759537813,
+   "context_recall": 0.5,
+   "context_precision": 0.4,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Birth weight was positively associated with breast cancer risk in studies based on birth records (pooled relative risk [RR] per one standard deviation [SD] [= 0.5 kg] increment in birth weight: 1.06; 95% confidence interval [CI] 1.02-1.09) and parental recall when the participants were children (1.02; 95% CI 0.99-1.05), but not in those based on adult self-reports, or maternal recall during the woman's adulthood (0.98; 95% CI 0.95-1.01) (p for heterogeneity between data sources = 0.003). Relative to women who weighed 3.000-3.499 kg, the risk was 0.96 (CI 0.80-1.16) in those who weighed < 2.500 kg, and 1.12 (95% CI 1.00-1.25) in those who weighed > or = 4.000 kg (p for linear trend = 0.001) in birth record data. RESULTS We found that heavier birth weights were associated with increased breast cancer risk, with studies involving five categories of birth weight identifying odds ratios (ORs) of 1.24 (95% confidence interval [CI] 1.04 to 1.48) for 4,000 g or more and 1.15 (95% CI 1.04 to 1.26) for 3,500 g to 3,999 g, relative to a birth weight of 2,500 to 2,599 g. Increased risk of breast cancer was noted with increased birthweight (relative risk [RR] 1.15 [95% CI 1.09-1.21]), birth length (1.28 [1.11-1.48]), higher maternal age (1.13 [1.02-1.25]), and paternal age (1.12 [1.05-1.19]). The majority of studies identified a positive link between birthweight and premenopausal, but not postmenopausal, breast cancer. The relative risk estimate for breast cancer comparing women with high birthweight to women with low birthweight combining all studies including both pre- and postmenopausal breast cancer was 1.23 (95% confidence interval 1.13-1.34).",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "Source 1 states that heavier birth weights were associated with increased breast cancer risk.",
+     "verdict": 1,
+     "reason": "The first source (the meta-analysis on intrauterine environments) explicitly states that heavier birth weights were associated with increased breast cancer risk."
+    },
+    {
+     "statement": "Studies identified an odds ratio (OR) of 1.24 for a birth weight of 4,000 g or more, relative to a birth weight of 2,500-2,599 g.",
+     "verdict": 1,
+     "reason": "The context reports an OR of 1.24 (95% CI 1.04 to 1.48) for 4,000 g or more relative to a birth weight of 2,500 to 2,599 g, in studies with five birth weight categories."
+    },
+    {
+     "statement": "Studies identified an odds ratio (OR) of 1.15 for a birth weight of 3,500-3,999 g, relative to a birth weight of 2,500-2,599 g.",
+     "verdict": 1,
+     "reason": "The context reports an OR of 1.15 (95% CI 1.04 to 1.26) for 3,500 g to 3,999 g relative to a birth weight of 2,500 to 2,599 g."
+    },
+    {
+     "statement": "The claim that women with a higher birth weight are more likely to develop breast cancer later in life is supported by the sources.",
+     "verdict": 1,
+     "reason": "The meta-analysis found increased risk with heavier birth weights, and the pooled analysis found a positive association in birth-record data (RR 1.06 per SD). The pooled analysis found no association in adult self-reports or maternal recall in adulthood, so support is not uniform. Even so, the sources overall support the claim."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "What did studies find about the association between heavier birth weights and breast cancer risk, and what odds ratios were reported?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What did Source 1 report about the association between heavier birth weights and breast cancer risk, and what were the odds ratios for different birth weight categories?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1,
+    1,
+    0,
+    0,
+    0
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "118",
+   "claim": "Antibiotic induced alterations in the gut microbiome reduce resistance against Clostridium difficile",
+   "gold": "SUPPORT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": false,
+   "gold_retrieved": true,
+   "retrieved": [
+    "4465735",
+    "6372244",
+    "32454714",
+    "52805891",
+    "2604063"
+   ],
+   "gold_docs": [
+    "6372244"
+   ],
+   "faithfulness": 0.4,
+   "answer_relevancy": 0.7671108156152979,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.5,
+   "own_unsupported": [
+    "Antibiotic-induced alterations in the gut microbiome may enhance resistance against C. difficile rather than reducing it."
+   ],
+   "reference": "Antibiotics can have significant and long-lasting effects on the gastrointestinal tract microbiota, reducing colonization resistance against pathogens including Clostridium difficile. Our results indicate that antibiotic-mediated alteration of the gut microbiome converts the global metabolic profile to one that favours C. difficile germination and growth.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is CONTRADICTED by the sources.",
+     "verdict": 0,
+     "reason": "This is a meta-statement about a verdict on some claim, not a factual statement derived from the context. The context does not mention any claim or its contradiction status, so it cannot be inferred."
+    },
+    {
+     "statement": "According to Source 2, antibiotic treatment induces substantial changes in the gut microbial community.",
+     "verdict": 1,
+     "reason": "The second source states: \"antibiotic treatment induces substantial changes in the gut microbial community and in the metabolome of mice susceptible to C. difficile infection.\""
+    },
+    {
+     "statement": "According to Source 2, the substantial changes in the gut microbial community induced by antibiotic treatment increase susceptibility to Clostridium difficile infection.",
+     "verdict": 1,
+     "reason": "The second source's title and text state that antibiotic-induced shifts in the gut microbiome and metabolome increase susceptibility to C. difficile infection, and that the altered microbiome converts the metabolic profile to one that favours C. difficile germination and growth."
+    },
+    {
+     "statement": "Antibiotic-induced alterations in the gut microbiome may actually enhance resistance against C. difficile.",
+     "verdict": 0,
+     "reason": "The context says the opposite. Antibiotics destroy intestinal microbial communities, reduce colonization resistance and increase susceptibility to C. difficile. Nothing suggests they enhance resistance."
+    },
+    {
+     "statement": "Antibiotic-induced alterations in the gut microbiome may not reduce resistance against C. difficile.",
+     "verdict": 0,
+     "reason": "The context says antibiotics reduce colonization resistance against pathogens including C. difficile. This contradicts the idea that the alterations may not reduce resistance."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "How does antibiotic treatment affect the gut microbiome's resistance to Clostridium difficile infection?",
+     "noncommittal": 0
+    },
+    {
+     "question": "How does antibiotic treatment affect the gut microbial community and susceptibility to Clostridium difficile infection?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 0.5
+  },
+  {
+   "id": "1086",
+   "claim": "Sildenafil improves erectile function in men who experience sexual dysfunction as a result of the use of SSRI antidepressants.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "39281140",
+    "3981244",
+    "25440070",
+    "308862",
+    "6112053"
+   ],
+   "gold_docs": [
+    "39281140"
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.8309445466199435,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "At a CGI-SF score of 2 or lower, 54.5% (24/44) of sildenafil compared with 4.4% (2/45) of placebo patients were much or very much improved (P<.001). Erectile function, arousal, ejaculation, orgasm, and overall satisfaction domain measures improved significantly in sildenafil compared with placebo patients. CONCLUSION In our study, sildenafil effectively improved erectile function and other aspects of sexual function in men with sexual dysfunction associated with the use of SRI antidepressants.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that sildenafil improves erectile function in men who experience sexual dysfunction as a result of the use of SSRI antidepressants is supported.",
+     "verdict": 1,
+     "reason": "The context's conclusion says sildenafil effectively improved erectile function and other aspects of sexual function in men with sexual dysfunction associated with SRI antidepressants. The results also show significant improvement in erectile function domain measures for sildenafil compared with placebo."
+    },
+    {
+     "statement": "Source 1 states that sildenafil citrate effectively improved erectile function in men with sexual dysfunction associated with the use of SRI antidepressants.",
+     "verdict": 1,
+     "reason": "The first passage's conclusion says sildenafil effectively improved erectile function in men with sexual dysfunction associated with SRI antidepressants. The passage is about sildenafil citrate. The label \"Source 1\" is only a reference to that first passage."
+    },
+    {
+     "statement": "The study found that, at a CGI-SF score of 2 or lower, 54.5% (24/44) of sildenafil-treated patients were much or very much improved.",
+     "verdict": 1,
+     "reason": "The results state that at a CGI-SF score of 2 or lower, 54.5% (24/44) of sildenafil patients were much or very much improved."
+    },
+    {
+     "statement": "The study found that, at a CGI-SF score of 2 or lower, 4.4% (2/45) of placebo patients were much or very much improved.",
+     "verdict": 1,
+     "reason": "The results state that 4.4% (2/45) of placebo patients were much or very much improved at a CGI-SF score of 2 or lower."
+    },
+    {
+     "statement": "The proportion of sildenafil-treated patients who were much or very much improved was higher than the proportion of placebo patients who were much or very much improved.",
+     "verdict": 1,
+     "reason": "The context reports 54.5% of sildenafil patients improved, compared with 4.4% of placebo patients (P<.001). So the sildenafil proportion was higher."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that sildenafil citrate improves erectile function in men with SRI antidepressant-associated sexual dysfunction supported by the source, and what evidence does the source provide?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that sildenafil citrate improves erectile function in men with SRI antidepressant-associated sexual dysfunction supported by the source?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "48",
+   "claim": "A total of 1,000 people in the UK are asymptomatic carriers of vCJD infection.",
+   "gold": "CONTRADICT",
+   "verdict": "NOT ENOUGH INFORMATION",
+   "verdict_correct": false,
+   "gold_retrieved": true,
+   "retrieved": [
+    "18617259",
+    "11349166",
+    "13734012",
+    "24512064",
+    "13959707"
+   ],
+   "gold_docs": [
+    "13734012"
+   ],
+   "faithfulness": 0.14285714285714285,
+   "answer_relevancy": 0.0,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 0.75,
+   "own_unsupported": [
+    "There is no information provided about the prevalence of asymptomatic carriers of vCJD infection in the general population or in specific groups in the UK."
+   ],
+   "reference": "RESULTS Of the 32,441 appendix samples 16 were positive for abnormal PrP, indicating an overall prevalence of 493 per million population (95% confidence interval 282 to 801 per million).",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The answer to whether the claim is supported or contradicted by the sources is NOT ENOUGH INFORMATION.",
+     "verdict": 0,
+     "reason": "This is a meta-level conclusion about a claim that is not present in the context. The context does not contain any verdict or evaluation of a claim, so it cannot be directly inferred."
+    },
+    {
+     "statement": "The claim that a total of 1,000 people in the UK are asymptomatic carriers of vCJD infection is not supported by the sources.",
+     "verdict": 0,
+     "reason": "The context reports a prevalence of 493 per million (95% CI 282 to 801 per million) in the appendix survey. It never mentions a figure of 1,000 people. However, judging whether a claim is supported is a meta-level evaluation, and the context does not state it directly."
+    },
+    {
+     "statement": "The claim that a total of 1,000 people in the UK are asymptomatic carriers of vCJD infection is not contradicted by the sources.",
+     "verdict": 0,
+     "reason": "The context gives a prevalence of 493 per million, which implies tens of thousands of carriers in the UK population. This could be read as contradicting a figure of 1,000, so the statement cannot be directly inferred."
+    },
+    {
+     "statement": "The sources mention that a high proportion of specimens from archived appendix samples were found to be valine homozygous for PRNP codon 129.",
+     "verdict": 1,
+     "reason": "The context states that genetic testing of the positive specimens revealed a high proportion that were valine homozygous at PRNP codon 129 compared with the normal population."
+    },
+    {
+     "statement": "The finding that a high proportion of archived appendix specimens were valine homozygous for PRNP codon 129 suggests a possible link between vCJD carrier status and certain genetic markers.",
+     "verdict": 0,
+     "reason": "The context reports the high valine homozygous proportion among positive specimens, in contrast to clinical vCJD cases, which were all methionine homozygous. It also notes that a heterozygote was infected. The context does not explicitly state that this suggests a link between carrier status and genetic markers, so this is an interpretation that goes beyond what is stated."
+    },
+    {
+     "statement": "The sources provide no information about the prevalence of asymptomatic carriers of vCJD infection in the general population of the UK.",
+     "verdict": 0,
+     "reason": "The appendix survey reports a prevalence of abnormal PrP of 493 per million, which indicates vCJD carrier status in the UK population. The context therefore does provide information on this."
+    },
+    {
+     "statement": "The sources provide no information about the prevalence of asymptomatic carriers of vCJD infection in specific groups in the UK.",
+     "verdict": 0,
+     "reason": "The context gives prevalence by birth cohort (1941-60: 733 per million; 1961-85: 412 per million), by sex, and by geographical area, so it does provide information on specific groups."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is there information on the prevalence of asymptomatic carriers of vCJD infection in the general population or in specific groups in the UK?",
+     "noncommittal": 1
+    },
+    {
+     "question": "Is there information on the prevalence of asymptomatic vCJD carriers in the general population or specific groups in the UK, and how does PRNP codon 129 valine homozygosity relate to vCJD carrier status?",
+     "noncommittal": 1
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 0.25
+  },
+  {
+   "id": "143",
+   "claim": "Autologous transplantation of mesenchymal stem cells causes fewer opportunistic infections than induction therapy with anti-interleukin-2 receptor antibodies.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "10582939",
+    "301866",
+    "23915841",
+    "19511011",
+    "40164383"
+   ],
+   "gold_docs": [
+    "10582939"
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.6881460001864848,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Also, during the 1-year follow-up, combined analysis of MSC-treated groups revealed significantly decreased risk of opportunistic infections than the control group (hazard ratio, 0.42; 95% CI, 0.20-0.85, P=.02)   CONCLUSION Among patients undergoing renal transplant, the use of autologous MSCs compared with anti-IL-2 receptor antibody induction therapy resulted in lower incidence of acute rejection, decreased risk of opportunistic infection, and better estimated renal function at 1 year.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is supported by Source 1.",
+     "verdict": 1,
+     "reason": "This is a meta-statement, not a factual claim from the context. The first passage (the autologous MSC kidney transplant trial) does contain the information in the following statements, so it is consistent with the context."
+    },
+    {
+     "statement": "According to Source 1, patients received autologous mesenchymal stem cells (MSCs) or anti-IL-2 receptor antibody induction therapy.",
+     "verdict": 1,
+     "reason": "The context says patients received autologous MSCs at kidney reperfusion (with standard-dose or low-dose CNIs), and the control group received anti-IL-2 receptor antibody plus standard-dose CNIs."
+    },
+    {
+     "statement": "According to Source 1, patients receiving autologous MSCs had a significantly decreased risk of opportunistic infections compared to patients receiving anti-IL-2 receptor antibody induction therapy.",
+     "verdict": 1,
+     "reason": "The context says the combined analysis of MSC-treated groups showed a significantly decreased risk of opportunistic infections compared with the control group, which received anti-IL-2 receptor antibody. The conclusion also states this."
+    },
+    {
+     "statement": "The decreased risk of opportunistic infections was observed during the 1-year follow-up.",
+     "verdict": 1,
+     "reason": "The context says \"during the 1-year follow-up, combined analysis of MSC-treated groups revealed significantly decreased risk of opportunistic infections.\""
+    },
+    {
+     "statement": "The hazard ratio for opportunistic infections with autologous MSCs compared to anti-IL-2 receptor antibody induction therapy was 0.42.",
+     "verdict": 1,
+     "reason": "The context gives a hazard ratio of 0.42 for the MSC-treated groups versus the control group."
+    },
+    {
+     "statement": "The 95% confidence interval for the hazard ratio was 0.20-0.85.",
+     "verdict": 1,
+     "reason": "The context gives a 95% CI of 0.20-0.85 for the hazard ratio."
+    },
+    {
+     "statement": "The P value for the hazard ratio was .02.",
+     "verdict": 1,
+     "reason": "The context gives P=.02 for the hazard ratio."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "What effect did autologous MSCs have on the risk of opportunistic infections compared to anti-IL-2 receptor antibody induction therapy during the 1-year follow-up?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What effect did autologous mesenchymal stem cells (MSCs) have on the risk of opportunistic infections compared to anti-IL-2 receptor antibody induction therapy during the 1-year follow-up?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "793",
+   "claim": "Mitochondria are uninvolved in apoptosis.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "8551160",
+    "23403754",
+    "8425533",
+    "34439544",
+    "39381118"
+   ],
+   "gold_docs": [
+    "8551160"
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.877005717773097,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Additionally, they participate in intermediary metabolism, calcium signaling, and apoptosis.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that mitochondria are uninvolved in apoptosis is contradicted by the sources.",
+     "verdict": 1,
+     "reason": "The context repeatedly describes mitochondrial involvement in apoptosis. This includes MOMP, release of cytochrome c, ROS-driven mitoptosis, and ATP and membrane potential changes. A claim that mitochondria are uninvolved in apoptosis is therefore contradicted."
+    },
+    {
+     "statement": "According to Source 2, ATP is required for certain steps of apoptosis.",
+     "verdict": 1,
+     "reason": "The second passage states that \"ATP and rather often mitochondrial hyperpolarization ... are required for certain steps of apoptosis and necrosis.\""
+    },
+    {
+     "statement": "According to Source 2, mitochondrial hyperpolarization is required for certain steps of apoptosis.",
+     "verdict": 1,
+     "reason": "The second passage says ATP and rather often mitochondrial hyperpolarization are required for certain steps of apoptosis and necrosis. The word \"often\" qualifies how frequently, but the passage still says hyperpolarization is required for certain steps."
+    },
+    {
+     "statement": "Source 5 states that mitochondrial outer membrane permeabilization (MOMP) is a crucial step in apoptosis.",
+     "verdict": 1,
+     "reason": "The last passage (\"At the gates of death\") says MOMP releases cytochrome c and other proteins, and calls it an \"essential step\" in apoptosis via the mitochondrial pathway. This matches \"crucial step\"."
+    },
+    {
+     "statement": "Source 5 states that mitochondrial outer membrane permeabilization (MOMP) is controlled and mediated by proteins of the Bcl-2 family.",
+     "verdict": 1,
+     "reason": "The last passage states that \"This essential step is controlled and mediated by proteins of the Bcl-2 family.\""
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that mitochondria are uninvolved in apoptosis supported by the sources?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that mitochondria are uninvolved in apoptosis supported or contradicted by the sources?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "3",
+   "claim": "1,000 genomes project enables mapping of genetic sequence variation consisting of rare variants with larger penetrance effects than common variants.",
+   "gold": "SUPPORT",
+   "verdict": "NOT ENOUGH INFORMATION",
+   "verdict_correct": false,
+   "gold_retrieved": true,
+   "retrieved": [
+    "2739854",
+    "14717500",
+    "23389795",
+    "4632921",
+    "13519661"
+   ],
+   "gold_docs": [
+    "14717500"
+   ],
+   "faithfulness": 0.5,
+   "answer_relevancy": 0.0,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "We propose as an alternative explanation that variants much less common than the associated one may create \"synthetic associations\" by occurring, stochastically, more often in association with one of the alleles at the common site versus the other allele. We show that they are not only possible, but inevitable, and that under simple but reasonable genetic models, they are likely to account for or contribute to many of the recently identified signals reported in genome-wide association studies. In conclusion, uncommon or rare genetic variants can easily create synthetic associations that are credited to common variants, and this possibility requires careful consideration in the interpretation and follow up of GWAS signals.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is not supported by the sources.",
+     "verdict": 0,
+     "reason": "This statement refers to an unspecified \"claim\" that does not appear in the context. The context has no information that lets us judge whether a particular claim is supported, so it cannot be inferred."
+    },
+    {
+     "statement": "The claim is not contradicted by the sources.",
+     "verdict": 0,
+     "reason": "This statement refers to an unspecified \"claim\" that does not appear in the context. The context has no information that lets us judge whether a particular claim is contradicted, so it cannot be inferred."
+    },
+    {
+     "statement": "The 1,000 Genomes Project is mentioned in none of the provided sources.",
+     "verdict": 1,
+     "reason": "The context passages cover GWAS, synthetic associations, rare and common variants, iPSC eQTLs and CHEK2 variation. None of them mentions the 1,000 Genomes Project, so this can be inferred."
+    },
+    {
+     "statement": "The provided sources contain no information about the capabilities of the 1,000 Genomes Project regarding mapping genetic sequence variation consisting of rare variants with larger penetrance effects than common variants.",
+     "verdict": 1,
+     "reason": "The sources do discuss rare variants of large effect and common variants of small effect. They never mention the 1,000 Genomes Project, so they say nothing about its capabilities. This can be inferred."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim about the 1,000 Genomes Project mapping genetic sequence variation consisting of rare variants with larger penetrance effects than common variants supported by the provided sources?",
+     "noncommittal": 1
+    },
+    {
+     "question": "Does the 1,000 Genomes Project have the capability to map genetic sequence variation consisting of rare variants with larger penetrance effects than common variants?",
+     "noncommittal": 1
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "967",
+   "claim": "Pretreatment with the Arp2/3 inhibitor CK-666 affects lamelliopodia formation.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "2119889",
+    "8997410",
+    "22767022",
+    "86694016",
+    "41599676"
+   ],
+   "gold_docs": [
+    "2119889",
+    "8997410"
+   ],
+   "faithfulness": 0.8333333333333334,
+   "answer_relevancy": 0.6379723468622036,
+   "context_recall": 1.0,
+   "context_precision": 0.4,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Using light and electron microscopy, we demonstrate that Arp2/3 complex inhibition via the drug CK666 dramatically altered LP actin architecture, slowed centripetal flow, drove a lamellipodial-to-filopodial shape change in suspended cells, and induced a novel actin structural organization during cell spreading.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that pretreatment with the Arp2/3 inhibitor CK-666 affects lamellipodia formation is SUPPORTED by the sources.",
+     "verdict": 0,
+     "reason": "This is a meta-level judgment about the claim, not something stated in the context. The context does show CK666 altering lamellipodial actin architecture, but it never says that pretreatment affects lamellipodia formation or that a claim is supported. The context also doesn't describe pretreatment at all."
+    },
+    {
+     "statement": "According to Source 2, pretreatment with the Arp2/3 inhibitor CK666 dramatically altered lamellipodial actin architecture.",
+     "verdict": 1,
+     "reason": "The second source says that Arp2/3 complex inhibition via the drug CK666 dramatically altered LP actin architecture. It does not mention pretreatment, but the finding about the altered architecture is directly stated."
+    },
+    {
+     "statement": "According to Source 2, pretreatment with the Arp2/3 inhibitor CK666 slowed centripetal flow.",
+     "verdict": 1,
+     "reason": "The second source says that CK666 slowed centripetal flow."
+    },
+    {
+     "statement": "According to Source 2, pretreatment with the Arp2/3 inhibitor CK666 drove a lamellipodial-to-filopodial shape change in suspended cells.",
+     "verdict": 1,
+     "reason": "The second source says that CK666 drove a lamellipodial-to-filopodial shape change in suspended cells."
+    },
+    {
+     "statement": "According to Source 2, pretreatment with the Arp2/3 inhibitor CK666 induced a novel actin structural organization during cell spreading.",
+     "verdict": 1,
+     "reason": "The second source says that CK666 induced a novel actin structural organization during cell spreading."
+    },
+    {
+     "statement": "The findings reported in Source 2 suggest that CK666 affects lamellipodia formation.",
+     "verdict": 1,
+     "reason": "Source 2 reports that CK666 dramatically altered lamellipodial actin architecture, drove a lamellipodial-to-filopodial shape change, and produced actin arcs in cells with broad lamellipodial regions. These findings show that CK666 affects lamellipodia. The wording \"formation\" is a mild extension, but it is reasonably inferred from the findings."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "What effect does pretreatment with the Arp2/3 inhibitor CK666 have on lamellipodia and actin organization in cells?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What is the effect of CK666 on lamellipodia formation and actin architecture in cells?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "641",
+   "claim": "Insomnia can be effectively treated with cognitive behavioral therapy.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "5912283",
+    "24346598",
+    "6191684",
+    "7627167",
+    "26150367"
+   ],
+   "gold_docs": [
+    "5912283",
+    "31554917"
+   ],
+   "faithfulness": 1.0,
+   "answer_relevancy": 0.6538676757698081,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "RESULTS CBT resulted in improved short- and long-term outcomes compared with zopiclone on 3 out of 4 outcome measures. Participants receiving CBT improved their sleep efficiency from 81.4% at pretreatment to 90.1% at 6-month follow-up compared with a decrease from 82.3% to 81.9% in the zopiclone group. Participants in the CBT group spent much more time in slow-wave sleep (stages 3 and 4) compared with those in other groups, and spent less time awake during the night. CONCLUSION These results suggest that interventions based on CBT are superior to zopiclone treatment both in short- and long-term management of insomnia in older adults.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that insomnia can be effectively treated with cognitive behavioral therapy is supported by Source 1.",
+     "verdict": 1,
+     "reason": "The first passage (the randomized controlled trial) reports that CBT improved short- and long-term outcomes compared with zopiclone and concludes that CBT-based interventions are superior to zopiclone in managing insomnia in older adults. This supports the claim that CBT can effectively treat insomnia."
+    },
+    {
+     "statement": "Source 1 states that \"Cognitive behavioral therapy (CBT) resulted in improved short- and long-term outcomes compared with zopiclone on 3 out of 4 outcome measures\".",
+     "verdict": 1,
+     "reason": "The context says \"CBT resulted in improved short- and long-term outcomes compared with zopiclone on 3 out of 4 outcome measures.\" The statement quotes this with the acronym expanded, so the meaning is the same."
+    },
+    {
+     "statement": "The statement in Source 1 concerns the treatment of chronic primary insomnia in older adults.",
+     "verdict": 1,
+     "reason": "The title and objective of the first passage say the trial examined CBT and pharmacological treatment for chronic primary insomnia in older adults."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that cognitive behavioral therapy improved short- and long-term outcomes compared with zopiclone for chronic primary insomnia in older adults supported by the source?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What does Source 1 say about the effectiveness of cognitive behavioral therapy compared with zopiclone for treating chronic primary insomnia in older adults?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "452",
+   "claim": "Gene expression does not vary appreciably across genetically identical cells.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": false,
+   "retrieved": [
+    "9154703",
+    "7042304",
+    "22186938",
+    "18264714",
+    "8290760"
+   ],
+   "gold_docs": [
+    "12804937",
+    "464511"
+   ],
+   "faithfulness": 0.8,
+   "answer_relevancy": 0.6601057928379668,
+   "context_recall": 1.0,
+   "context_precision": 0.0,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Gene expression is a fundamentally stochastic process, with randomness in transcription and translation leading to cell-to-cell variations in mRNA and protein levels. Genetically identical cells sharing an environment can display markedly different phenotypes.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is CONTRADICTED by the sources.",
+     "verdict": 0,
+     "reason": "This is a meta-statement about a verdict on some claim, not a factual statement derivable from the context. The context contains no claim or evaluation of a claim."
+    },
+    {
+     "statement": "Source 4 states that \"noise in the signaling pathways amplified by the small number of Msn2 molecules in the cell\" imparts diverse behaviors to genetically identical cells.",
+     "verdict": 1,
+     "reason": "The Msn2/4 abstract (the fourth passage) says bursts of localization arise from noise in the signaling pathways amplified by the small number of Msn2 molecules in the cell, and that this noise imparts diverse behaviors to genetically identical cells."
+    },
+    {
+     "statement": "The diverse behaviors imparted by noise allow genetically identical cells to \"hedge their bets\" in responding to an uncertain future.",
+     "verdict": 1,
+     "reason": "The context says the noise imparts diverse behaviors to genetically identical cells, allowing cell populations to \"hedge their bets\" in responding to an uncertain future."
+    },
+    {
+     "statement": "Source 4 suggests that gene expression can vary appreciably across genetically identical cells.",
+     "verdict": 1,
+     "reason": "The fourth passage describes noise producing diverse behaviors, including bursts of Msn2 nuclear localization, in genetically identical cells. This implies variability in the transcription factor dynamics and in the transcriptional response of genetically identical cells."
+    },
+    {
+     "statement": "Stochastic processes cause the appreciable variation in gene expression across genetically identical cells.",
+     "verdict": 1,
+     "reason": "The context describes stochastic modeling showing that noise in signaling pathways, amplified by low molecule numbers, produces the bursts and diverse behaviors in genetically identical cells. Other passages also link stochastic expression to variation between cells."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Does gene expression vary appreciably across genetically identical cells, and what causes this variation?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Can gene expression vary appreciably across genetically identical cells due to stochastic processes?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "619",
+   "claim": "Increased vessel density along with a reduction in fibrosis decreases the efficacy of chemotherapy treatments.",
+   "gold": "CONTRADICT",
+   "verdict": "CONTRADICTED",
+   "verdict_correct": true,
+   "gold_retrieved": false,
+   "retrieved": [
+    "10812605",
+    "6673421",
+    "5254741",
+    "21258863",
+    "22621251"
+   ],
+   "gold_docs": [
+    "20888849",
+    "2565138"
+   ],
+   "faithfulness": 0.4,
+   "answer_relevancy": 0.8979003585639802,
+   "context_recall": 0.0,
+   "context_precision": 0.0,
+   "own_faithfulness": 0.5,
+   "own_unsupported": [
+    "Increased vessel density along with a reduction in fibrosis could potentially enhance the efficacy of chemotherapy treatments."
+   ],
+   "reference": "We tested whether the delivery and efficacy of gemcitabine in the mice could be improved by coadministration of IPI-926, a drug that depletes tumor-associated stromal tissue by inhibition of the Hedgehog cellular signaling pathway. The combination therapy produced a transient increase in intratumoral vascular density and intratumoral concentration of gemcitabine, leading to transient stabilization of disease.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is contradicted by Source 3.",
+     "verdict": 0,
+     "reason": "The context does not contain any claim to compare against, and it does not identify a Source 3 in a way that shows a contradiction. The third passage (the shunt problem) does not contradict anything stated here, so this cannot be inferred."
+    },
+    {
+     "statement": "Source 3 suggests that anti-angiogenic treatment of tumors may restore vascular communication.",
+     "verdict": 1,
+     "reason": "The third passage states: \"We suggest that anti-angiogenic treatment of tumours may restore vascular communication and thereby improve or normalize flow distribution in tumour vasculature.\""
+    },
+    {
+     "statement": "Source 3 suggests that anti-angiogenic treatment of tumors may thereby improve or normalize flow distribution in tumor vasculature.",
+     "verdict": 1,
+     "reason": "The third passage says anti-angiogenic treatment may restore vascular communication \"and thereby improve or normalize flow distribution in tumour vasculature.\""
+    },
+    {
+     "statement": "Improved or normalized flow distribution in tumor vasculature implies that increased vessel density along with a reduction in fibrosis could potentially enhance the efficacy of chemotherapy treatments.",
+     "verdict": 0,
+     "reason": "The context never mentions chemotherapy efficacy. It also does not link flow normalization to increased vessel density or reduced fibrosis. In fact, anti-angiogenic treatment is generally expected to reduce vessel density. This implication cannot be inferred."
+    },
+    {
+     "statement": "Increased vessel density along with a reduction in fibrosis is not implied to decrease the efficacy of chemotherapy treatments.",
+     "verdict": 0,
+     "reason": "The context says nothing about chemotherapy efficacy, vessel density combined with fibrosis reduction, or any implication for chemotherapy. This cannot be inferred."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that increased vessel density along with a reduction in fibrosis decreases the efficacy of chemotherapy supported or contradicted by the sources?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that increased vessel density along with a reduction in fibrosis decreases the efficacy of chemotherapy supported or contradicted by the sources?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    0,
+    0
+   ],
+   "faithfulness_without_verdict": 0.5
+  },
+  {
+   "id": "124",
+   "claim": "Antiretroviral therapy reduces rates of tuberculosis across a broad range of CD4 strata.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "4883040",
+    "7111021",
+    "31363207",
+    "21479231",
+    "341324"
+   ],
+   "gold_docs": [
+    "4883040"
+   ],
+   "faithfulness": 0.8571428571428571,
+   "answer_relevancy": 0.6711568804733257,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "Antiretroviral therapy is strongly associated with a reduction in the incidence of tuberculosis in all baseline CD4 count categories: (1) less than 200 cells/µl (hazard ratio [HR] 0.16, 95% confidence interval [CI] 0.07 to 0.36), (2) 200 to 350 cells/µl (HR 0.34, 95% CI 0.19 to 0.60), (3) greater than 350 cells/µl (HR 0.43, 95% CI 0.30 to 0.63), and (4) any CD4 count (HR 0.35, 95% CI 0.28 to 0.44). CONCLUSIONS Antiretroviral therapy is strongly associated with a reduction in the incidence of tuberculosis across all CD4 count strata.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim is SUPPORTED by the sources.",
+     "verdict": 0,
+     "reason": "This is a meta-statement about the verdict of a claim, not a factual assertion that can be inferred from the context. The context does not contain any claim being evaluated, but the data it presents is consistent with the specific facts in the other statements."
+    },
+    {
+     "statement": "According to Source 1, antiretroviral therapy is strongly associated with a reduction in the incidence of tuberculosis across all CD4 count strata.",
+     "verdict": 1,
+     "reason": "The first source's conclusion states that antiretroviral therapy is strongly associated with a reduction in the incidence of tuberculosis across all CD4 count strata."
+    },
+    {
+     "statement": "The study found hazard ratios (HR) for tuberculosis incidence by CD4 count category.",
+     "verdict": 1,
+     "reason": "The context reports hazard ratios for tuberculosis incidence in four baseline CD4 count categories."
+    },
+    {
+     "statement": "The hazard ratio for tuberculosis incidence was 0.16 (95% CI 0.07-0.36) for a CD4 count below 200 cells/µl.",
+     "verdict": 1,
+     "reason": "The context gives HR 0.16, 95% CI 0.07 to 0.36 for CD4 less than 200 cells/µl."
+    },
+    {
+     "statement": "The hazard ratio for tuberculosis incidence was 0.34 (95% CI 0.19-0.60) for a CD4 count of 200-350 cells/µl.",
+     "verdict": 1,
+     "reason": "The context gives HR 0.34, 95% CI 0.19 to 0.60 for CD4 200 to 350 cells/µl."
+    },
+    {
+     "statement": "The hazard ratio for tuberculosis incidence was 0.43 (95% CI 0.30-0.63) for a CD4 count above 350 cells/µl.",
+     "verdict": 1,
+     "reason": "The context gives HR 0.43, 95% CI 0.30 to 0.63 for CD4 greater than 350 cells/µl."
+    },
+    {
+     "statement": "The hazard ratio for tuberculosis incidence was 0.35 (95% CI 0.28-0.44) for any CD4 count.",
+     "verdict": 1,
+     "reason": "The context gives HR 0.35, 95% CI 0.28 to 0.44 for any CD4 count."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "What is the association between antiretroviral therapy and the incidence of tuberculosis across different CD4 count strata?",
+     "noncommittal": 0
+    },
+    {
+     "question": "What is the association between antiretroviral therapy and the incidence of tuberculosis across different CD4 count categories?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  },
+  {
+   "id": "295",
+   "claim": "Crosstalk between dendritic cells (DCs) and innate lymphoid cells (ILCs) is important in the regulation of intestinal homeostasis.",
+   "gold": "SUPPORT",
+   "verdict": "SUPPORTED",
+   "verdict_correct": true,
+   "gold_retrieved": true,
+   "retrieved": [
+    "1022115",
+    "20310709",
+    "29423324",
+    "24044977",
+    "22791348"
+   ],
+   "gold_docs": [
+    "20310709"
+   ],
+   "faithfulness": 0.8333333333333334,
+   "answer_relevancy": 0.6891332961207228,
+   "context_recall": 1.0,
+   "context_precision": 0.2,
+   "own_faithfulness": 1.0,
+   "own_unsupported": [],
+   "reference": "TNF-α produced by CD103(-)CD11b(+) dendritic cells synergized with IL-23 to drive IL-17A production by ILCs, demonstrating a previously unrecognized layer of cellular crosstalk between dendritic cells and ILCs. Crucially, T-bet also suppressed the expression of IL-7R, a key molecule involved in controlling intestinal ILC homeostasis. The importance of IL-7R signaling in TRUC disease was highlighted by the dramatic reduction in intestinal ILCs and attenuated colitis following IL-7R blockade. Taken together, these data demonstrate the mechanism by which T-bet regulates the complex interplay between mucosal dendritic cells, ILCs, and the intestinal microbiota.",
+   "errors": {},
+   "faithfulness_verdicts": [
+    {
+     "statement": "The claim that crosstalk between dendritic cells and innate lymphoid cells is important in the regulation of intestinal homeostasis is supported by Sources 2 and 3.",
+     "verdict": 0,
+     "reason": "Source 2 describes DC-ILC crosstalk driving colitis, and Source 3 describes DC subsets influencing ILC3/ILC1 polarization in the gut. Neither explicitly addresses intestinal homeostasis regulation. They show DC-ILC interaction in inflammation and ILC composition, so the specific claim about homeostasis is not directly stated."
+    },
+    {
+     "statement": "According to Source 2, TNF-α was produced by CD103(-)CD11b(+) dendritic cells.",
+     "verdict": 1,
+     "reason": "Source 2 states that TNF-α produced by CD103(-)CD11b(+) dendritic cells synergized with IL-23."
+    },
+    {
+     "statement": "According to Source 2, TNF-α produced by CD103(-)CD11b(+) dendritic cells synergized with IL-23 to drive IL-17A production by innate lymphoid cells.",
+     "verdict": 1,
+     "reason": "This is stated directly in Source 2."
+    },
+    {
+     "statement": "According to Source 2, the synergy between TNF-α and IL-23 demonstrates a previously unrecognized layer of cellular crosstalk between dendritic cells and innate lymphoid cells.",
+     "verdict": 1,
+     "reason": "Source 2 says this synergy demonstrates a previously unrecognized layer of cellular crosstalk between dendritic cells and ILCs."
+    },
+    {
+     "statement": "Source 3 found that CD14(+) dendritic cells promoted polarization from ILC3 to CD127(+) ILC1 in vitro.",
+     "verdict": 1,
+     "reason": "Source 3 states that CD14(+) DCs in vitro promoted polarization from ILC3 to CD127(+) ILC1."
+    },
+    {
+     "statement": "The finding in Source 3 suggests an interaction between dendritic cells and innate lymphoid cells.",
+     "verdict": 1,
+     "reason": "Source 3 shows that DC subsets promote differentiation of ILC subsets, which implies an interaction between DCs and ILCs."
+    }
+   ],
+   "generated_questions": [
+    {
+     "question": "Is the claim that dendritic cells interact with innate lymphoid cells supported by the sources, and what evidence is provided?",
+     "noncommittal": 0
+    },
+    {
+     "question": "Is the claim that dendritic cells interact with innate lymphoid cells supported by the sources, and what evidence is given?",
+     "noncommittal": 0
+    }
+   ],
+   "context_recall_attributed": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "faithfulness_without_verdict": 1.0
+  }
+ ]
+}
