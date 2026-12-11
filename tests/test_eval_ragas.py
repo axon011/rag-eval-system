@@ -242,3 +242,26 @@ def test_result_and_markdown_from_fixed_rows(tmp_path):
     assert "| faithfulness | 0.667" in md
     assert "IDBasedContextPrecision" in md
     assert '"The moon is cheese"' in md  # the statement ragas found unsupported
+
+
+def test_claude_judge_runs_without_local_settings(monkeypatch):
+    """Bug found during the run: claude-agent-sdk 0.2 loads the user's and the
+    project's settings and CLAUDE.md into the judge unless told not to, so the
+    judge saw more than the public benchmark text."""
+    import sys
+    from types import SimpleNamespace
+
+    seen = {}
+
+    class FakeChat:
+        def __init__(self, **kw):
+            seen["init"] = kw
+
+        async def ainvoke(self, prompt, **kw):
+            seen["invoke"] = kw
+            return SimpleNamespace(content="{}", response_metadata={})
+
+    monkeypatch.setitem(sys.modules, "langchain_claude_code", SimpleNamespace(ChatClaudeCode=FakeChat))
+    assert asyncio.run(rr.claude_call("sonnet")("prompt")) == "{}"
+    assert seen["init"]["model"] == "sonnet"
+    assert seen["invoke"].get("setting_sources") == []

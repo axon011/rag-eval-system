@@ -12,7 +12,8 @@ change that file. Four metrics from ragas (version pinned in requirements-eval.t
 - answer relevancy (LLM + embeddings): the judge writes the question it thinks
   the answer is answering, `STRICTNESS` times; the score is the mean cosine
   similarity of those questions to the real question (all-MiniLM-L6-v2),
-  set to 0 if the judge marks every answer noncommittal. Three judge calls.
+  set to 0 if the judge marks every answer noncommittal. STRICTNESS (2)
+  judge calls.
 - context recall (LLM): the reference is SciFact's gold rationale sentences.
   The judge marks which of them can be attributed to the retrieved abstracts.
   One judge call.
@@ -58,7 +59,10 @@ OUT = RESULTS / "scifact_ragas.json"
 CACHE = RESULTS / "scifact_ragas_cache.jsonl"
 JUDGE = "sonnet"
 MAX_JUDGE_CALLS = 400
-STRICTNESS = 3  # ragas default for answer relevancy
+# ragas' default is 3. A first run spent 104 calls with the judge reading local
+# settings (replies discarded, see JUDGE_OPTIONS), which left 296 of the 400
+# calls; 3 questions per answer would need 300, 2 need 250.
+STRICTNESS = 2
 CONCURRENCY = 4  # claims scored at once; each Claude CLI call takes 20-60 s
 EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 SEED = 0
@@ -70,6 +74,10 @@ METRIC_VARIANTS = {
     "context_recall": "ragas.metrics.collections.ContextRecall (LLM, reference = SciFact gold rationale sentences)",
     "context_precision": "ragas.metrics.IDBasedContextPrecision (no LLM, reference ids = SciFact qrels)",
 }
+# Passed on every judge call. claude-agent-sdk 0.2 loads the user's and the
+# project's settings files and CLAUDE.md into the session unless told not to;
+# with [] the judge sees only the prompt (and an empty system prompt).
+JUDGE_OPTIONS = {"setting_sources": []}
 # The CLI answers with one of these instead of raising when it cannot serve the call.
 STOP_MARKERS = ("usage limit", "not logged in", "please run /login", "invalid api key",
                 "credit balance is too low", "rate limit", "authentication_error")
@@ -234,7 +242,7 @@ def claude_call(model: str = JUDGE) -> Callable[[str], Awaitable[str]]:
 
             llm = ChatClaudeCode(model=model, permission_mode="default")
         try:
-            msg = await llm.ainvoke(prompt)
+            msg = await llm.ainvoke(prompt, **JUDGE_OPTIONS)
         except Exception as e:  # auth, usage limit, CLI missing: stop, do not retry
             raise JudgeStopped(f"{type(e).__name__}: {str(e)[:300]}") from e
         if (msg.response_metadata or {}).get("is_error"):
@@ -607,7 +615,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         answers_file=f"eval/results/{ANSWERS.name}",
         generator=g["generator"],
         top_k=g["top_k"],
-        judge=f"Claude {JUDGE} via Claude CLI (app provider 'claude')",
+        judge=f"Claude {JUDGE} via Claude CLI (app provider 'claude'), no local settings loaded",
+        judge_options=JUDGE_OPTIONS,
         ragas_version=version("ragas"),
         embed_model=EMBED_MODEL,
         metric_variants=METRIC_VARIANTS,
