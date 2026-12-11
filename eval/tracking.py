@@ -179,6 +179,9 @@ def ragas_records(result: Dict, path: Path) -> RunRecord:
     metrics.update(_ci_metrics("faithfulness_ragas_minus_own", c.get("mean_difference")))
     if c.get("spearman") is not None:
         metrics.update(_ci_metrics("faithfulness_spearman", c["spearman"]))
+    vb = c.get("verdict_statements") or {}
+    metrics.update(_ci_metrics("ragas.faithfulness_without_verdict", vb.get("faithfulness_without_verdict")))
+    metrics.update(_ci_metrics("faithfulness_ragas_minus_own_without_verdict", vb.get("difference_without_verdict")))
     metrics["judge_calls_total"] = float(p["judge_calls"]["total"])
     metrics["judge_calls_this_run"] = float(p["judge_calls"]["this_run"])
     return RunRecord(

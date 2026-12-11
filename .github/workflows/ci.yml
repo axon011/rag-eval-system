@@ -80,6 +80,44 @@ jobs:
         files: ./coverage.xml
         flags: unittests
 
+  # The RAGAs run and MLflow logging have their own requirements file
+  # (requirements-eval.txt) and their own environment. No judge is called here:
+  # the ragas adapter is tested with a fake LLM, MLflow against a temp store.
+  eval-tools:
+    runs-on: ubuntu-latest
+    needs: lint
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install uv
+      uses: astral-sh/setup-uv@v4
+      with:
+        enable-cache: false
+
+    - name: Install eval dependencies
+      run: |
+        uv pip install --system torch --index-url https://download.pytorch.org/whl/cpu
+        uv pip install --system -r requirements-eval.txt
+
+    - name: Run eval tooling tests
+      env:
+        RAGEVAL_REQUIRE_EVAL_DEPS: "1"
+      run: pytest tests/test_eval_ragas.py tests/test_eval_tracking.py tests/test_eval_ragas_results.py -v --tb=short
+
+    # The committed MLflow table must be what the backfill produces from the
+    # committed result files.
+    - name: MLflow backfill reproduces eval/results/mlflow_runs.md
+      run: |
+        python -m eval.mlflow_backfill --store "$RUNNER_TEMP/mlstore"
+        git diff --exit-code eval/results/mlflow_runs.md
+
   docker:
     runs-on: ubuntu-latest
     needs: test
