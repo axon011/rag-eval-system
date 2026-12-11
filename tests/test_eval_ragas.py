@@ -265,3 +265,26 @@ def test_claude_judge_runs_without_local_settings(monkeypatch):
     assert asyncio.run(rr.claude_call("sonnet")("prompt")) == "{}"
     assert seen["init"]["model"] == "sonnet"
     assert seen["invoke"].get("setting_sources") == []
+
+
+@pytest.mark.parametrize("statement,expected", [
+    ("The claim is SUPPORTED by the sources.", True),
+    ("The claim is not contradicted by the sources.", True),
+    ("The claim that X raises Y is supported by Source 1.", True),
+    ("The answer is CONTRADICTED.", True),
+    ("The answer to whether the claim is supported is NOT ENOUGH INFORMATION.", True),
+    ("Source 1 contradicts the claim that DdrB is an alternative SSB.", True),
+    ("Source 1 states that DdrB forms a novel fold.", False),
+    ("Treatment was supported by a grant.", False),
+    ("The claimant data are unsupported.", False),
+])
+def test_is_verdict_statement(statement, expected):
+    assert rr.is_verdict_statement(statement) is expected
+
+
+def test_without_verdict_drops_only_verdict_statements():
+    verdicts = [{"statement": "The claim is supported by the sources.", "verdict": 0},
+                {"statement": "Source 1 reports X.", "verdict": 1},
+                {"statement": "Source 2 reports Y.", "verdict": 0}]
+    assert rr.without_verdict(verdicts) == 0.5
+    assert rr.without_verdict(verdicts[:1]) is None
