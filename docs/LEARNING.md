@@ -182,3 +182,240 @@ logic, but not a change to the embedding model or to Qdrant search; rerun
 `python -m eval.run_benchmark` for those. When a change is meant to move the
 numbers, rerun the benchmark, check the new numbers, and commit a new baseline
 with `python -m eval.regression --write-baseline`.
+
+## 8. RAGAs: a second measurement of the same answers
+
+The answer-quality run in section 6 uses a judge prompt I wrote. RAGAs is the
+standard open-source library for scoring RAG answers, so I scored the same 50
+answers with it as a cross-check. Nothing was regenerated: `eval/ragas_run.py`
+reads the answers, retrieved abstracts and retrieved ids from
+`eval/results/scifact_answers.json` and only adds scores. The result is in
+`eval/results/scifact_ragas.json` and `.md`.
+
+The judge is the same model as in section 6, Claude Sonnet through the Claude
+CLI, built the way the app's `claude` provider builds it. ragas 0.4 metrics talk
+to an LLM through one method, `agenerate(prompt, response_model)`: it gets a
+prompt string and a pydantic class, and must return an instance of that class.
+`CachedJudge` implements that method. It sends the prompt to Claude, pulls the
+JSON object out of the reply and validates it against the class. That is the
+whole adapter. The embeddings for answer relevancy are all-MiniLM-L6-v2, the
+same local model the retriever uses, through ragas' own `HuggingFaceEmbeddings`.
+
+### What each metric measures and how it is computed
+
+**Faithfulness** (`ragas.metrics.collections.Faithfulness`, 2 judge calls per
+answer). Does the answer stick to the retrieved abstracts?
+1. The judge rewrites the answer as a list of standalone statements (no
+   pronouns, one fact each).
+2. The judge gets all five abstracts joined together plus that list, and gives
+   each statement a verdict: 1 if it can be inferred directly from the
+   abstracts, 0 if not.
+3. Score = statements with verdict 1 / all statements.
+
+Result: 0.712 [0.634, 0.780] over the 50 answers.
+
+**Answer relevancy** (`AnswerRelevancy`, STRICTNESS judge calls per answer, 2
+here). Does the answer address the question that was asked?
+1. The judge reads only the answer, not the question, and writes the question
+   it thinks the answer is answering. It also flags the answer as
+   noncommittal (vague or evasive) or not.
+2. This is repeated STRICTNESS times.
+3. Each generated question and the real question are embedded with
+   all-MiniLM-L6-v2. Score = mean cosine similarity of the generated questions
+   to the real one, or 0 if every repeat flagged the answer as noncommittal.
+
+It is a similarity, not a probability. The real question here starts with a
+fixed instruction ("Is the following claim supported or contradicted by the
+sources? Start your answer with ..."), which a generated question never
+contains, so even a perfect answer does not reach 1.0. Compare answers with each
+other on this scale, not with 1.0. It also says nothing about correctness: a
+confident wrong answer to the right question scores high. Here it is 0.661
+[0.591, 0.721]. The five answers that say NOT ENOUGH INFORMATION score 0: the
+judge marks them noncommittal.
+
+The ragas default is 3 repeats. I ran 2, to stay inside the 400-call budget (see
+"Calls, cache and budget" below).
+
+**Context recall** (`ContextRecall`, 1 judge call per answer). Did retrieval
+find the evidence needed for the right answer?
+1. The reference is SciFact's gold rationale: the sentences of the gold
+   abstract that annotators marked as the evidence for the claim
+   (`build_references` recovers them from the BEIR files).
+2. The judge marks each reference sentence 1 if it can be attributed to the
+   retrieved abstracts, 0 if not.
+3. Score = attributed / all reference sentences.
+
+Because the gold abstract was in the top 5 for 48 of the 50 claims (section 6),
+this should be close to 1 for those 48 and close to 0 for the other two. It is a
+judged version of a fact we already know from the ids, which makes it a check on
+the judge as much as on retrieval. The result, 0.960 [0.910, 1.000], fits: claim
+619 missed its gold abstracts and scores 0.0; claims 597 and 1379 cite three or
+four gold abstracts, two of them retrieved, and score 0.5. Claim 452 also missed
+its gold abstracts but scores 1.0. Its two rationale sentences are general
+("gene expression is a fundamentally stochastic process ...") and other retrieved
+abstracts say similar things. The judge accepted the first one while noting in its
+reason that the abstracts do not mention protein-level variation, so that 1.0 is
+generous. Its reply is in the cache file.
+
+**Context precision, ID-based** (`IDBasedContextPrecision`, no judge call). What
+share of the retrieved abstracts are relevant?
+Score = retrieved ids that are in SciFact's qrels for the claim / retrieved ids.
+No LLM is involved, so it costs nothing and has no judge error. The catch: most
+claims have one relevant abstract and the pipeline retrieves five, so the best
+possible score is 0.2 for most claims. The result is 0.216 [0.192, 0.240]
+against a mean ceiling of 0.248. ragas also has LLM variants that judge each
+retrieved abstract (one call per abstract, 250 calls here); that did not fit the
+budget.
+
+### Why the two faithfulness numbers differ
+
+Both numbers come from Claude Sonnet reading the same five abstracts. The
+prompts differ, and on these answers one difference matters most.
+
+The generator was told to start with a verdict, and it often repeats it in a
+sentence: "The claim is supported by the sources." My own judge prompt says to
+ignore the verdict word. ragas has no such rule. Its first step turns the verdict
+sentence into one or more statements, and its second step asks whether the
+abstracts directly imply each one. They usually do not: the abstracts never
+mention the claim, so "the claim is supported" is a statement about the claim,
+not a fact in the text. From `eval/results/scifact_ragas.md`:
+
+- ragas made 249 statements; 57 of them only state the verdict.
+- 38 of its 70 unsupported statements are verdict statements.
+- Without them, ragas faithfulness is 0.819 [0.734, 0.888] instead of 0.712,
+  and the paired difference to my judge shrinks from -0.137 [-0.192, -0.087]
+  to -0.031 [-0.072, +0.006], an interval that includes zero.
+
+So "ragas says 0.71, my judge says 0.85" is mostly a definition question: is
+the verdict sentence part of what must be grounded? For a verdict task you could
+argue either way. For the comparison it means the two numbers are not
+interchangeable, and a README should say which definition it reports.
+
+The remaining -0.031 is within noise on 50 answers, but single answers still
+differ. ragas splits more finely (about 5 statements per answer) and is stricter
+on paraphrase. On claim 1029 it
+rejects "reduced IL-2 production underpins ... autoimmune diseases like Type 1
+Diabetes", because the abstract describes a mouse model (Idd3), and my judge
+accepted it. The rank correlation of 0.68 [0.48, 0.82] says the two mostly agree
+on which answers are worse, even where the levels differ.
+
+How to find these: the result file stores ragas' statement list with a verdict
+and a reason for each, and the markdown lists, for the four largest
+disagreements, the statements each judge rejected and one line on why.
+
+### Calls, cache and budget
+
+Every judge prompt and reply is appended to
+`eval/results/scifact_ragas_cache.jsonl`, keyed by the sha256 of the prompt. A
+rerun reads the reply from the cache instead of calling the judge, so
+`python -m eval.ragas_run` on a fresh clone recomputes every number with zero
+calls (it still needs the SciFact download for the reference sentences and the
+embedding model). Answer relevancy sends the same prompt twice on purpose, to get
+two different questions; the second gets `.1` added to its key, or the cache
+would return the first reply twice.
+
+Before each real call, the run appends an "attempt" line to the same file. The
+400-call budget counts those lines over every run, so a crash or a killed run
+still counts the calls it made. This run made 354 calls in total: 104 in a first attempt whose replies
+were thrown away (next paragraph) and 250 in the run that produced the numbers
+(50 answers x (2 faithfulness + 2 answer relevancy + 1 context recall)). A second
+run from the cache made 0.
+
+The first attempt at this run taught me something. claude-agent-sdk 0.2 loads
+the local Claude settings and CLAUDE.md files into every session unless you pass
+`setting_sources=[]`. The judge therefore saw my personal assistant
+instructions next to the benchmark text, and many of its replies ended with a
+line those instructions asked for. The scores were not affected (only the
+JSON is parsed), but the judge must see the benchmark text and nothing else. I
+threw those 104 replies away, kept their attempt lines so the budget still counts
+them, added `JUDGE_OPTIONS = {"setting_sources": []}` with a test, and reran.
+The section 6 judge ran in an older environment (claude-agent-sdk 0.1.65), and
+none of its 50 saved replies shows the extra line.
+
+### What this run cannot tell you
+
+- One judge model. Both faithfulness numbers come from Claude Sonnet, so
+  agreement between them says little about agreement with a human.
+- 50 answers. The intervals are wide.
+- Answer relevancy at 2 repeats is noisier than at the default 3.
+- Context recall depends on the rationale sentences being recovered correctly
+  from the BEIR text (a regex split; see the shortcut marker in the code).
+
+## 9. Experiment tracking with MLflow
+
+The JSON result files are the record of truth. MLflow is a way to browse and
+compare them. Each eval command can log what it wrote as an MLflow run, and
+`python -m eval.mlflow_backfill` logs the files that are already committed.
+
+### What MLflow stores
+
+A **run** is one execution of something you want to compare. It holds:
+- **parameters**: settings that describe the run, stored as strings. Here:
+  dataset and checksum, method, k, RRF constant, rewrite on or off, model
+  names, judge, ragas version, git commit of the code that made the result.
+- **metrics**: numbers. Here: every headline metric, plus `_ci_low`, `_ci_high`
+  and `_n` next to each, so the interval travels with the mean. MLflow does not
+  allow `@` in names, so `ndcg@10` becomes `ndcg_at_10`.
+- **tags**: labels for filtering. `eval` (retrieval, answers or ragas),
+  `source` (live or backfill) and `result_sha256`, the hash of the result file.
+- **artifacts**: files attached to the run. Here the result JSON and markdown.
+
+Runs belong to an **experiment** (`rag-eval-scifact`). A run can have child
+runs: the retrieval result is one parent run, `scifact-retrieval`, with one
+child per method (`bm25`, `dense`, `hybrid_rrf60`, the other RRF constants and
+the rewrite variants). That is what lets the UI put BM25, dense and hybrid side
+by side.
+
+### Where it is stored, and when it is written
+
+Logging is off unless you pass `--mlflow` to an eval command or set
+`RAGEVAL_MLFLOW=1`. Without either, mlflow is not even imported, so tests and CI
+cannot create runs by accident. A test checks that.
+
+By default the store is `mlruns/` at the repo root, which is git-ignored. MLflow
+3 refuses its old plain-folder format unless you opt in, so the store is a
+SQLite file, `mlruns/mlflow.db`, with the artifacts in `mlruns/artifacts/`. If
+`MLFLOW_TRACKING_URI` is set, runs go there instead, for example to the MLflow
+server in docker-compose.
+
+### The backfill
+
+`python -m eval.mlflow_backfill` reads `scifact_retrieval.json`,
+`scifact_answers.json` and `scifact_ragas.json` and logs each as a run. It
+recomputes nothing: the metrics come from the files. It logs a file only once:
+before logging, it searches for a backfill run with the same `result_sha256`.
+Then it reads the runs back with `mlflow.search_runs` and writes
+`eval/results/mlflow_runs.md`. CI runs the backfill into an empty store and
+fails if the table it writes differs from the committed one, so that table is
+always what the code produces.
+
+### How to read a run
+
+    mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db
+
+Open http://127.0.0.1:5000, pick the `rag-eval-scifact` experiment, and expand
+`scifact-retrieval` to see its child runs. Select `bm25`, `dense` and
+`hybrid_rrf60` and click Compare: the parameter table shows what differs
+(method, RRF k), the metric table shows nDCG@10 with its interval bounds. The
+Artifacts tab of a run holds the exact file the numbers came from, and the
+`git_commit` parameter says which code produced it.
+
+The UI shows means. It does not tell you whether a difference is real. For that,
+read the paired differences in the result file (section 5): hybrid minus BM25 is
++0.038 nDCG@10 with an interval that excludes zero; RRF k = 10 minus k = 60 is
++0.003 with one that touches it.
+
+### Questions you may be asked
+
+- *Why run ragas if you already had a judge?* To check my own prompt against a
+  standard one on the same answers. They disagree by 0.137 in level, mostly
+  because of how the verdict sentence is treated, and agree on ranking
+  (Spearman 0.68).
+- *Which faithfulness number is right?* Neither is checked against humans.
+  They measure slightly different things; I report both and say why they differ.
+- *How do you keep judge costs and reruns under control?* Every prompt and reply
+  is cached by the prompt's hash, every call attempt is logged, and the run
+  stops at 400 calls in total. A rerun from the cache costs nothing.
+- *What does MLflow add over JSON files?* Browsing and comparing runs, with the
+  parameters, metrics and the file itself in one place. The JSON stays the
+  source of truth, and the backfill can rebuild the MLflow store from it.
