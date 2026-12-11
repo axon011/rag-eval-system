@@ -112,11 +112,12 @@ jobs:
       run: pytest tests/test_eval_ragas.py tests/test_eval_tracking.py tests/test_eval_ragas_results.py -v --tb=short
 
     # The committed MLflow table must be what the backfill produces from the
-    # committed result files.
+    # committed result files. The repo stores files with CRLF line endings; the
+    # table written on Linux has LF, hence --ignore-cr-at-eol.
     - name: MLflow backfill reproduces eval/results/mlflow_runs.md
       run: |
         python -m eval.mlflow_backfill --store "$RUNNER_TEMP/mlstore"
-        git diff --exit-code eval/results/mlflow_runs.md
+        git diff --exit-code --ignore-cr-at-eol eval/results/mlflow_runs.md
 
   docker:
     runs-on: ubuntu-latest
