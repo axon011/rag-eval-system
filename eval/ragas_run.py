@@ -84,7 +84,40 @@ STOP_MARKERS = ("usage limit", "not logged in", "please run /login", "invalid ap
 
 # Written by hand after reading both judges' statement lists for the claims where
 # they disagree most (see the "Largest disagreements" section of the report).
-NOTES: Dict[str, str] = {}
+NOTES: Dict[str, str] = {
+    "48": "the answer says NOT ENOUGH INFORMATION. ragas made 7 statements, 3 of them the verdict "
+          "(\"not supported\", \"not contradicted\", \"NOT ENOUGH INFORMATION\"), and rejected all 3. It also "
+          "rejected \"the sources provide no information about prevalence\", rightly: the abstract reports 493 "
+          "per million. The own judge counted the verdict sentence as supported.",
+    "3": "2 of ragas' 4 statements are the two halves of the verdict (\"not supported\", \"not contradicted\"), "
+         "rejected as statements about a claim the abstracts never mention. The own judge was told to ignore "
+         "the verdict. Both judges accept the 2 factual statements.",
+    "1029": "ragas rejected the verdict sentence and also the paraphrase of Source 2. That abstract describes a "
+            "twofold IL-2 reduction in a mouse model (Idd3), not \"autoimmune diseases like Type 1 Diabetes\". "
+            "The own judge accepted the paraphrase. Here ragas is stricter, and I think right.",
+    "1163": "ragas turned the verdict into 3 statements (the verdict word, a restatement of the claim, \"Source 1 "
+            "contradicts the claim\") and rejected all 3. Both judges accept the 3 factual statements about DdrB.",
+}
+
+# A statement that only states the answer's verdict on the claim ("The claim is
+# supported by the sources", "The answer is CONTRADICTED"). The own judge's
+# prompt told it to ignore the verdict; ragas splits it into statements.
+# shortcut: verdict statements are found with a regex tuned on these 50 answers. upgrade: if it is reused on answers in another format, label 50 statements by hand and check the regex against them, or ask the judge to tag them.
+VERDICT_STATEMENT = re.compile(
+    r"^(the )?(claim|answer)\b.*\b(is|are)\s+(not\s+)?(supported|contradicted)\b"
+    r"|not enough information|^the answer is\b|\b(contradicts|supports) the claim\b",
+    flags=re.I,
+)
+
+
+def is_verdict_statement(statement: str) -> bool:
+    return bool(VERDICT_STATEMENT.search(statement.strip()))
+
+
+def without_verdict(verdicts: List[Dict]) -> Optional[float]:
+    """ragas faithfulness over the statements that are not the verdict."""
+    rest = [v for v in verdicts if not is_verdict_statement(v["statement"])]
+    return sum(1 for v in rest if v["verdict"]) / len(rest) if rest else None
 
 
 class JudgeStopped(RuntimeError):
@@ -416,6 +449,21 @@ def compare_faithfulness(rows: List[Dict], top: int = 4) -> Dict:
     own = np.array([p[2] for p in pairs], dtype=float)
     diff = paired_bootstrap_diff(rag, own, n_resamples=N_RESAMPLES, seed=SEED)
     gaps = sorted(zip(ids, rag - own), key=lambda t: (-abs(t[1]), int(t[0])))
+    verdicts = [v for r in rows for v in r.get("faithfulness_verdicts", [])]
+    flagged = [v for v in verdicts if is_verdict_statement(v["statement"])]
+    nv = [(r["faithfulness_without_verdict"], r["own_faithfulness"]) for r in rows
+          if r.get("faithfulness_without_verdict") is not None and r.get("own_faithfulness") is not None]
+    nv_rag = np.array([a for a, _ in nv], dtype=float)
+    nv_own = np.array([b for _, b in nv], dtype=float)
+    verdict_block = {
+        "statements": len(verdicts),
+        "verdict_statements": len(flagged),
+        "verdict_statements_unsupported": sum(1 for v in flagged if not v["verdict"]),
+        "unsupported": sum(1 for v in verdicts if not v["verdict"]),
+        "faithfulness_without_verdict": ci([a for a, _ in nv]) if nv else {"mean": None, "n": 0},
+        "difference_without_verdict": ({**paired_bootstrap_diff(nv_rag, nv_own, n_resamples=N_RESAMPLES, seed=SEED),
+                                        "n": len(nv)} if nv else {"mean": None, "n": 0}),
+    }
     return {
         "n": len(pairs),
         "ragas_mean": float(rag.mean()),
@@ -427,6 +475,7 @@ def compare_faithfulness(rows: List[Dict], top: int = 4) -> Dict:
         "ragas_lower": int(np.sum(rag < own - 1e-9)),
         "ragas_higher": int(np.sum(rag > own + 1e-9)),
         "largest_disagreements": [{"id": i, "ragas_minus_own": float(g)} for i, g in gaps[:top]],
+        "verdict_statements": verdict_block,
     }
 
 
@@ -445,6 +494,7 @@ def _fmt(s: Optional[Dict], signed: bool = False) -> str:
 
 def to_markdown(result: Dict) -> str:
     p, s, c = result["provenance"], result["summary"], result["comparison"]
+    vb = c["verdict_statements"]
     rows = {r["id"]: r for r in result["claims"]}
     lines = [
         "# SciFact answers scored with RAGAs",
@@ -486,6 +536,23 @@ def to_markdown(result: Dict) -> str:
         f"| claims with exactly equal scores | {c['exactly_equal']} |",
         f"| claims within 0.1 | {c['within_0.1']} |",
         f"| ragas lower / higher | {c['ragas_lower']} / {c['ragas_higher']} |",
+        "",
+        "### Where the gap comes from: verdict statements",
+        "",
+        "The answers start with a verdict (SUPPORTED, CONTRADICTED, NOT ENOUGH INFORMATION) and often repeat it "
+        "(\"The claim is supported by the sources\"). The own judge's prompt says to ignore the verdict. ragas "
+        "turns it into statements and asks whether the abstracts imply them, which they often do not, since the "
+        "abstracts never mention the claim. Verdict statements are found with a regex (`VERDICT_STATEMENT`).",
+        "",
+        "| | value |",
+        "|---|---|",
+        f"| ragas statements | {vb['statements']} |",
+        f"| of which verdict statements | {vb['verdict_statements']} |",
+        f"| verdict statements judged unsupported | {vb['verdict_statements_unsupported']} of "
+        f"{vb['unsupported']} unsupported statements |",
+        f"| ragas faithfulness without verdict statements | {_fmt(vb['faithfulness_without_verdict'])} |",
+        f"| difference to own judge without verdict statements (paired) | "
+        f"{_fmt(vb['difference_without_verdict'], signed=True)} |",
         "",
         "## Largest disagreements",
         "",
@@ -561,6 +628,7 @@ def build_result(items: List[Dict], refs: Dict[str, Dict], rows: List[Dict], jud
             "errors": row["errors"],
             **details(judge.trace, it["id"]),
         })
+        claims[-1]["faithfulness_without_verdict"] = without_verdict(claims[-1].get("faithfulness_verdicts", []))
     summary = {m: ci([c[m] for c in claims]) for m in METRICS}
     ceiling = float(np.mean([min(len(c["gold_docs"]), len(c["retrieved"])) / len(c["retrieved"]) for c in claims]))
     return {
