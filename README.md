@@ -1,6 +1,6 @@
 # RAG System with Evaluation Harness
 
-A RAG (Retrieval-Augmented Generation) Q&A API with hybrid retrieval, a web UI and several LLM providers. I evaluate its retrieval on a public benchmark (BEIR SciFact) with confidence intervals, check answer quality on a 50-claim sample, and run a retrieval regression check in CI. Every number below comes from a committed result file in `eval/results/`.
+A RAG (Retrieval-Augmented Generation) Q&A API with hybrid retrieval, a web UI and several LLM providers. I evaluate its retrieval on a public benchmark (BEIR SciFact) with confidence intervals, check answer quality on a 50-claim sample with my own judge and with RAGAs, log the runs to MLflow, and run a retrieval regression check in CI. Every number below comes from a committed result file in `eval/results/`.
 
 ![CI](https://github.com/axon011/rag-eval-system/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/python-3.11+-blue)
@@ -56,6 +56,8 @@ A RAG (Retrieval-Augmented Generation) Q&A API with hybrid retrieval, a web UI a
 - **Hybrid Retrieval**: dense vector search (Qdrant) and BM25 keyword matching, fused with Reciprocal Rank Fusion (RRF, k = 60 by default, `RRF_K`). The retriever is a per-process singleton, so the BM25 index persists across requests.
 - **Retrieval benchmark**: BM25, dense and hybrid scored on BEIR SciFact (5,183 abstracts, 300 queries) with recall@5, recall@10, MRR@10 and nDCG@10, each with a 95% bootstrap interval. See [Evaluation](#evaluation).
 - **Regression check in CI**: a committed baseline, and CI fails when any retrieval metric drops by more than 0.01.
+- **RAGAs**: the 50 answers scored with ragas (faithfulness, answer relevancy, context recall, context precision), judge calls cached and capped. See [RAGAs](#ragas-on-the-same-50-answers).
+- **Experiment tracking**: each eval command can log an MLflow run, and a backfill logs the committed results. See [Experiment tracking](#experiment-tracking-with-mlflow).
 - **Multi-Provider LLM**: Ollama (local), OpenAI, Anthropic, OpenRouter, and the Claude CLI.
 - **Web UI**: query, upload and settings tabs. Document text, answers and errors are rendered as text, not HTML.
 - **No-Docker Mode**: in-memory or on-disk Qdrant plus sentence-transformers embeddings, no servers needed.
@@ -343,7 +345,7 @@ Environment variables (see `.env.example`):
 | `RRF_K` | 60 | RRF smoothing constant for hybrid retrieval |
 | `RETRIEVAL_MODE` | hybrid | dense, sparse, or hybrid |
 | `QUERY_CACHE_ENABLED` | true | Enable query caching |
-| `MLFLOW_TRACKING_URI` | http://mlflow:5000 | MLflow server |
+| `MLFLOW_TRACKING_URI` | unset | Where eval runs are logged when MLflow logging is on; unset means the local `mlruns/` store. docker-compose sets it to its MLflow server |
 | `QDRANT_MODE` | server | `memory` for no-Docker mode |
 | `EMBED_PROVIDER` | ollama | `sentence-transformers` for local embeddings |
 | `EMBED_DIM` | 768 | Embedding dimension (384 for MiniLM, 768 for nomic) |
@@ -396,6 +398,33 @@ Verdict accuracy needs no judge. It compares the answer's verdict with SciFact's
 
 This sample can't show small effects. With 50 answers the intervals are wide, so only large differences are visible. There is one judge and no human check of its labels, so I don't know how often it is wrong or which way it leans. And a faithful answer is not always a correct one, which is why I also report verdict accuracy.
 
+### RAGAs on the same 50 answers
+
+The same 50 answers, scored a second time with the [ragas](https://github.com/explodinggradients/ragas) library (0.4.4). Nothing was regenerated and the numbers above did not change. Judge: Claude Sonnet through the same `claude` provider, wrapped in a small adapter (`CachedJudge` in `eval/ragas_run.py`). Embeddings: all-MiniLM-L6-v2. Source: [`eval/results/scifact_ragas.md`](eval/results/scifact_ragas.md).
+
+| metric | how it ran | value (95% bootstrap interval), n = 50 |
+|---|---|---|
+| faithfulness | LLM: split the answer into statements, then judge each against the 5 abstracts | 0.712 [0.634, 0.780] |
+| answer relevancy | LLM writes 2 questions from the answer; mean cosine to the real question (strictness 2, default is 3) | 0.661 [0.591, 0.721] |
+| context recall | LLM: share of SciFact's gold rationale sentences found in the 5 abstracts | 0.960 [0.910, 1.000] |
+| context precision | no LLM: share of the 5 retrieved ids that are in the qrels (best possible here: 0.248) | 0.216 [0.192, 0.240] |
+
+ragas faithfulness is lower than my own judge's: 0.712 against 0.850, a paired difference of -0.137 [-0.192, -0.087]. The two rank the answers in a similar order (Spearman 0.68 [0.48, 0.82]). Most of the gap comes from the answer's verdict. ragas turns "The claim is supported by the sources" into a statement and often finds that the abstracts do not imply it, while my prompt told the judge to ignore the verdict. 57 of ragas' 249 statements are such verdict statements, and they account for 38 of its 70 unsupported ones. Without them, ragas faithfulness is 0.819 [0.734, 0.888] and the difference is -0.031 [-0.072, +0.006]. The four largest disagreements are explained one by one in the result file.
+
+The five answers with verdict NOT ENOUGH INFORMATION get answer relevancy 0, because the judge marks them noncommittal. Context recall is below 1 for three claims: 619, whose gold abstracts were not retrieved (0.0), and 597 and 1379, whose evidence spans three or four abstracts of which two were retrieved (0.5). Claim 452 also missed its gold abstracts but got 1.0: the judge attributed its general rationale sentences to other retrieved abstracts, generously.
+
+The run made 354 judge calls in total, under a cap of 400 counted in code. 104 of them were a first attempt whose replies I threw away: the Claude SDK had loaded local settings into the judge, and the judge must see only benchmark text (details in [docs/LEARNING.md](docs/LEARNING.md#8-ragas-a-second-measurement-of-the-same-answers)). Every prompt and reply is cached in `eval/results/scifact_ragas_cache.jsonl`, so `python -m eval.ragas_run` reproduces the numbers with no judge calls.
+
+Limits: one judge model for both faithfulness numbers, 50 answers, answer relevancy at 2 questions instead of 3, and the gold rationale sentences are recovered from the BEIR text with a regex split.
+
+### Experiment tracking with MLflow
+
+Each eval command can log its result as an MLflow run: add `--mlflow` (or set `RAGEVAL_MLFLOW=1`) to `eval.run_benchmark`, `eval.answer_quality judge|rescore` or `eval.ragas_run`. Logging is off by default, so tests and CI write nothing. Runs go to `mlruns/` (git-ignored; a SQLite file plus an artifacts folder), or to `MLFLOW_TRACKING_URI` if set. A run holds the parameters (dataset and checksum, method, k, RRF constant, rewrite, models, judge, ragas version, git commit), every headline metric with its interval bounds, and the result files as artifacts. The retrieval result is a parent run with one child run per method.
+
+`python -m eval.mlflow_backfill` logs the committed result files without recomputing anything, then reads the runs back with `mlflow.search_runs` and writes [`eval/results/mlflow_runs.md`](eval/results/mlflow_runs.md): 11 runs, the eight retrieval methods side by side plus the two answer-quality runs. CI reruns the backfill into an empty store and fails if that table changes. To browse: `mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db`.
+
+The MLflow UI shows means; whether a difference is real still comes from the paired intervals in the result files.
+
 ### Regression check in CI
 
 `python -m eval.regression` reruns BM25 and hybrid on all 300 queries, in about 10 to 25 s and compares them with [`eval/baseline_scifact.json`](eval/baseline_scifact.json). CI fails if any metric drops more than 0.01. CI does not load the embedding model. The dense half of hybrid comes from the committed rankings in `eval/results/scifact_dense_top20.json`. So CI catches changes to BM25, tokenization, RRF and the fusion logic, but not to the embedding model or Qdrant search.
@@ -414,13 +443,24 @@ python -m eval.answer_quality rescore       # recompute answer scores from the s
 
 Or `make eval` for the first three. Each result file records the command, git commit, dataset checksum, model names, seed and date. I ran them on a Windows laptop with a 4 GB GPU; the retrieval benchmark used CPU only.
 
-SciFact (Wadden et al., 2020) is licensed CC BY-NC 2.0. The dataset is not in this repo, but `eval/results/scifact_answers.json` quotes the abstracts each answer was given, because the judge prompts include them.
+The RAGAs run and MLflow need `requirements-eval.txt`, in a separate venv (its langchain and python-multipart pins conflict with the API's):
+
+```bash
+python -m venv .venv-eval && . .venv-eval/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # optional, smaller CPU build
+pip install -r requirements-eval.txt
+python -m eval.ragas_run                    # zero judge calls when the cache covers every prompt
+python -m eval.mlflow_backfill              # log the committed results, write eval/results/mlflow_runs.md
+mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db
+```
+
+SciFact (Wadden et al., 2020) is licensed CC BY-NC 2.0. The dataset is not in this repo, but `eval/results/scifact_answers.json` quotes the abstracts each answer was given, because the judge prompts include them. For the same reason `eval/results/scifact_ragas_cache.jsonl` holds the ragas judge prompts, and `scifact_ragas.json` quotes the gold rationale sentences used as references.
 
 ## Limitations
 
 - **Retrieval is measured on whole abstracts, not on the API's chunks.** The API splits uploads into 512-character chunks; the benchmark indexes each abstract as one document, the way BEIR scores retrieval. Chunking may cost recall that these numbers don't show.
 - **One dataset.** SciFact is scientific claims against abstracts. Results on other domains, longer documents or real user questions can differ.
-- **The answer sample is small and has one judge.** See above. The faithfulness and relevance numbers are from one judge on 50 answers.
+- **The answer sample is small and has one judge model.** See above. The faithfulness and relevance numbers, mine and the RAGAs ones, all come from Claude Sonnet on 50 answers.
 - **The query-rewrite result is for one small model and the current prompt.** A stronger model or a prompt that returns only the query might help; that is untested.
 - **No latency numbers.** I removed the old 4.2 s median. It was measured on the old corpus, and the run did not record the hardware. I have not measured latency since.
 - **CI uses cached dense rankings.** A change to the embedding model or the Qdrant search path needs a manual `python -m eval.run_benchmark`.
@@ -441,6 +481,8 @@ pytest tests/test_ingest.py -v
 # Run with coverage
 pytest tests/ --cov=app --cov-report=html
 ```
+
+The RAGAs and MLflow tests (`tests/test_eval_ragas.py`, `tests/test_eval_tracking.py`) need `requirements-eval.txt` and are skipped without it. They make no judge calls: the ragas adapter runs against a fake LLM and MLflow against a temporary store. CI runs them in a separate `eval-tools` job, which also checks that the backfill reproduces `eval/results/mlflow_runs.md`.
 
 ## Project Structure
 
@@ -472,10 +514,11 @@ rag-eval-system/
 │   ├── run_benchmark.py  # main table and ablation
 │   ├── answer_quality.py # 50-claim answer check
 │   ├── regression.py     # CI regression gate
+│   ├── ragas_run.py      # RAGAs scores for the 50 answers
+│   ├── tracking.py       # MLflow logging (opt-in)
+│   ├── mlflow_backfill.py # log committed results to MLflow
 │   ├── baseline_scifact.json
 │   └── results/          # committed result files
-├── mlflow_tracking/
-│   └── log_experiment.py  # MLflow logging
 ├── docs/
 │   ├── LEARNING.md       # how the evaluation works
 │   └── EXERCISES.md      # things to try next
@@ -483,6 +526,7 @@ rag-eval-system/
 ├── docker-compose.yml
 ├── Dockerfile
 ├── requirements.txt
+├── requirements-eval.txt  # ragas, mlflow: eval tooling only
 ├── pyproject.toml
 ├── .env.example
 └── README.md
@@ -499,7 +543,8 @@ rag-eval-system/
 | LangChain | RAG orchestration |
 | FastAPI | REST API |
 | BEIR SciFact | Retrieval benchmark (recall, MRR, nDCG with bootstrap intervals) |
-| MLflow | Experiment tracking service in docker-compose (the SciFact eval writes JSON result files, not MLflow runs) |
+| RAGAs | Answer-quality metrics on the 50-claim sample (ragas 0.4.4) |
+| MLflow | Experiment tracking: eval runs and the committed results as runs (mlflow 3.18.1) |
 | Docker | Containerization |
 
 ## Cloud Deployment
