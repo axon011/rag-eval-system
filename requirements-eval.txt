@@ -1,0 +1,17 @@
+# Evaluation tooling: the RAGAs run and MLflow logging. Separate from
+# requirements.txt so the API image stays lean, and because these pins need a
+# newer langchain and python-multipart than the API pins. Use its own venv:
+#
+#   python -m venv .venv-eval && . .venv-eval/bin/activate   (Windows: .venv-eval\Scripts\activate)
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu   # optional: CPU build, much smaller
+#   pip install -r requirements-eval.txt
+#
+# The eval modules this covers (eval/ragas_run.py, eval/tracking.py,
+# eval/mlflow_backfill.py, eval/answer_quality.py rescore) do not import the app.
+ragas==0.4.4
+mlflow==3.18.1
+langchain-claude-code==0.1.0
+claude-agent-sdk==0.2.192
+sentence-transformers==6.3.0
+numpy==2.4.6
+pytest==8.3.2

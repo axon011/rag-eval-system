@@ -52,7 +52,6 @@ services:
     volumes:
       - ./app:/app/app
       - ./eval:/app/eval
-      - ./mlflow_tracking:/app/mlflow_tracking
       - ./tests:/app/tests
       - ./ui:/app/ui
     environment:
