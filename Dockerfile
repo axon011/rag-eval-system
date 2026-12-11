@@ -30,7 +30,6 @@ RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTr
 COPY app /app/app
 COPY ui /app/ui
 COPY eval /app/eval
-COPY mlflow_tracking /app/mlflow_tracking
 COPY tests /app/tests
 
 # Create logs directory and switch to non-root user

@@ -64,3 +64,6 @@ AGENTS.md
 
 # Downloaded evaluation data (eval/download_scifact.py)
 eval/data/
+
+# Eval tooling venv (requirements-eval.txt)
+.venv-eval/
