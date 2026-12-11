@@ -1,5 +1,5 @@
 # Reproduce the committed retrieval results (see README "Evaluation").
-.PHONY: eval eval-ci answers test
+.PHONY: eval eval-ci answers ragas mlflow-backfill test
 
 eval:
 	python -m eval.download_scifact
@@ -14,6 +14,14 @@ eval-ci:
 answers:
 	python -m eval.answer_quality generate
 	python -m eval.answer_quality judge
+
+# These two need requirements-eval.txt in their own venv. ragas needs the Claude
+# CLI only for prompts not in eval/results/scifact_ragas_cache.jsonl.
+ragas:
+	python -m eval.ragas_run
+
+mlflow-backfill:
+	python -m eval.mlflow_backfill
 
 test:
 	pytest tests/ -q

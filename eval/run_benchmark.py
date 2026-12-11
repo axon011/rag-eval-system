@@ -2,6 +2,7 @@
 
     python -m eval.run_benchmark                # main table + RRF ablation
     python -m eval.run_benchmark --rewrite      # also the query-rewrite ablation (needs Ollama)
+    python -m eval.run_benchmark --mlflow       # also log the result as an MLflow run (eval/tracking.py)
 
 Writes eval/results/scifact_retrieval.json and .md, and the dense top-20
 rankings that the CI regression check uses in place of the embedding model.
@@ -79,6 +80,7 @@ def fmt_diff(s: Dict[str, float]) -> str:
 def main(argv: List[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rewrite", action="store_true", help="also run the query-rewrite ablation")
+    ap.add_argument("--mlflow", action="store_true", help="log the result as an MLflow run (or RAGEVAL_MLFLOW=1)")
     args = ap.parse_args(argv)
 
     RESULTS.mkdir(exist_ok=True)
@@ -154,6 +156,9 @@ def main(argv: List[str] | None = None) -> int:
     (RESULTS / "scifact_retrieval.json").write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     (RESULTS / "scifact_retrieval.md").write_text(to_markdown(result), encoding="utf-8")
     print(to_markdown(result))
+    from eval.tracking import log_result_file
+
+    log_result_file("retrieval", RESULTS / "scifact_retrieval.json", flag=args.mlflow)
     return 0
 
 

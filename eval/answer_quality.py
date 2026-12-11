@@ -3,6 +3,7 @@
     python -m eval.answer_quality generate   # retrieve + answer with the generator (Ollama)
     python -m eval.answer_quality judge      # one judge call per answer (Claude CLI)
     python -m eval.answer_quality rescore    # recompute every number from the saved file
+    add --mlflow (or set RAGEVAL_MLFLOW=1) to judge or rescore to log the result as an MLflow run
 
 Each SciFact claim has a gold label against its evidence abstract: SUPPORT or
 CONTRADICT. The pipeline is asked whether the claim is supported, using the
@@ -278,9 +279,20 @@ def cmd_rescore() -> int:
     return 0
 
 
-if __name__ == "__main__":
-    cmd = sys.argv[1] if len(sys.argv) > 1 else "rescore"
-    t0 = time.time()
+def main(argv: List[str]) -> int:
+    use_mlflow = "--mlflow" in argv
+    args = [a for a in argv if a != "--mlflow"]
+    cmd = args[0] if args else "rescore"
     rc = {"generate": cmd_generate, "judge": cmd_judge, "rescore": cmd_rescore}[cmd]()
+    if rc == 0 and cmd in ("judge", "rescore"):
+        from eval.tracking import log_result_file
+
+        log_result_file("answers", OUT, flag=use_mlflow)
+    return rc
+
+
+if __name__ == "__main__":
+    t0 = time.time()
+    rc = main(sys.argv[1:])
     print(f"done in {time.time() - t0:.0f}s")
     sys.exit(rc)
